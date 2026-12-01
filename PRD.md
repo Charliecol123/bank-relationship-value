@@ -4,8 +4,8 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v1.2 on branch `treatments`: two **[Proposed]** design treatments, Momentum and Journey (§13), plus fake portfolio balances shown by default, the **Portfolio** pillar and a bonus interest note. v1.1 (Level card action, tidier value card, "My portfolio") is on `v1.1-ux-improvements`. v1.0 is live from `main`, tagged `v1.0` |
-| Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
+| Status | **v1.2: live** from `main` (published 2026-12-01). Includes the Level card action and "Reach Level 3" sheet, the "Your journey" timeline, the Grove logo, fake portfolio balances, the **Portfolio** pillar, a bonus interest note, and two **[Proposed]** design treatments, Momentum and Journey, on the compare page (§13). v1.0 is tagged `v1.0` |
+| Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) · [Treatments](https://charliecol123.github.io/bank-relationship-value/treatments.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
 | Template & questions | [`docs/PRD_TEMPLATE.md`](docs/PRD_TEMPLATE.md) · [`docs/PRD_QUESTIONS.md`](docs/PRD_QUESTIONS.md) |
