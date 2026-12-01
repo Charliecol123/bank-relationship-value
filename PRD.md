@@ -274,7 +274,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 
 - **Files:** `index.html` (demo page), `explore.html` (explore page), shared `app.js` and `styles.css` for the phone prototype, and `data.js` for the mock data (a script rather than JSON, so the pages also work offline from a local copy). Both pages render the same prototype from the same data, so they can't drift apart.
 - **iPhone frame:** drawn in CSS (rounded corners, notch, status bar showing 9:41). No Apple artwork or logos.
-- **State:** the "try it" controls change a copy of `alison.json` in memory. Nothing is saved; refreshing resets it.
+- **State:** the "try it" controls change a copy of the mock data in memory. Nothing is saved; refreshing resets it.
 - **Hosting:** a public link everyone can open, either **GitHub Pages** from this repo or a shareable claude.ai page. Test the link on the presentation laptop beforehand, and keep a local copy in case the venue Wi-Fi fails.
 - **Backup:** record a 60-second screen capture of the demo flow, in case the link or laptop fails on the day.
 - **Presenting:** open the demo page full screen in the browser (no address bar). Use browser zoom if the room needs bigger numbers.
