@@ -4,7 +4,7 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v0.8: prototype built and live (class exercise / hackday) |
+| Status | v0.9: prototype built and live (class exercise / hackday) |
 | Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
@@ -34,6 +34,16 @@ Grove's app gets a **My Relationship** screen, based on hotel and travel loyalty
 | Text | `#F2F5F4` | Primary text |
 | Muted text | `#9AA5A1` | Labels, captions, disclaimers |
 | Locked | `#4A5450` + lock icon | Locked perks, unmet pillars (never colour alone) |
+
+**Supporting colours** (added during the build, used sparingly):
+
+| Token | Value | Use |
+|---|---|---|
+| Raised card | `#1E2327` | Selected option in segmented controls (Lifetime / This year) |
+| Violet | `#B59CFF` | Third segment of the net value bar (ATM fees waived), confetti |
+| Amber | `#F5C46B` | Grace-period warning message, cashback segment of the net value bar, confetti |
+
+In the code these live in [`styles.css`](styles.css) as CSS variables (`--bg`, `--card`, `--card-2`, `--accent`, `--secondary`, `--text`, `--muted`, `--locked`, `--warn`). Violet is set directly in [`app.js`](app.js).
 
 ## 3. Goals & success metrics
 
@@ -205,7 +215,7 @@ M = Must, S = Should, C = Could.
 - **F-05:** Given Annthea is Level 2, unlocked perks show with a tick. Locked perks show a lock icon, the locked colour and the label "Unlocks at Level 3".
 - **F-06:** Given Annthea holds 4 products, each tile shows its masked balance and the section shows "Products pillar met: 4 products (3 needed)". The FSCS badge sits under the savings tiles (saver and Lifetime ISA).
 - **F-07:** The customer number (•••• 5931), sort code and account number are masked by default and revealed by a tap. Tenure shows as "Customer since 2023 · 3 years".
-- **F-08:** Given Annthea's data, the tracker shows "Saved 14 months in a row", "Emergency fund £4,200 of £6,000 (70%)", "Home deposit £18,750 of £25,000 (75%)" and "Card paid in full: 12 of 12 months".
+- **F-08:** Given Annthea's data, the "Your financial habits" card shows "Savings streak: 14 months in a row" (with a 14-block streak), "Emergency fund £4,200 of £6,000 · 70%", "Home deposit £18,750 of £25,000 · 75%" and "Card paid in full: 12 of 12 months".
 - **F-15:** As Annthea, I want to know if buying a home is realistic. Given Annthea meets all six readiness signals in §5.7, a single low-key card appears below the financial habits tracker with the copy in §5.7. It never appears above the level, value or perks cards, and never as a pop-up. Tapping "See what you could borrow" opens the sheet showing £247,500 indicative borrowing, the 75% deposit progress bar, the Level 3 fee perk and the repossession risk warning. The words "qualify", "approved" and "pre-approved" never appear. "Not now" hides the card. Given a customer who misses any signal, the card doesn't appear.
 - **F-16:** As someone at the hackathon, I want to try it myself after the demo. Given the explore link, the page shows the explainer and the phone prototype. Moving the balance slider to £5,000 or more changes Annthea to Level 3 within the phone: the ring shows 5 of 5 (100%), Level 3 perks unlock and the mortgage sheet shows the fee waived. Reset restores Annthea's data. On a screen narrower than 600px, the phone frame is hidden and the prototype fills the width.
 - **F-14:** The Grow tab is selected while on My Relationship. Other tabs show a short "Not part of this prototype" message. Me opens the profile.
@@ -246,15 +256,15 @@ M = Must, S = Should, C = Could.
 | **Explore page** (`explore.html`) | Shared afterwards | A short explainer next to the same phone prototype, plus a few simple "try it" controls so people get the feel without a walkthrough. |
 
 **Explore page contents** (F-16):
-1. **One-line pitch and the problem:** "Your bank knows your good habits. It should show you what they're worth."
-2. **How it works:** the five pillars, the three levels, and how net value is calculated, in short cards.
-3. **Try it** (controls that update the phone live):
+1. **One-line pitch and the problem:** "Your bank knows your good financial habits. It should show you what they're worth."
+2. **Try it** (controls that update the phone live, placed high so people find them):
    - A **balance slider** (£4,000 to £6,000). Move it past £5,000 and Annthea levels up to Level 3: the ring fills to 100%, Level 3 perks unlock, the mortgage sheet shows the product fee waived.
    - **Pillar toggles** (P1 to P4) to see how the level changes, including the 6-month grace message when dropping below a level. P5 (balance) is shown but set by the slider.
-   - **Show / hide the mortgage card** by switching the "interest in buying" signal on or off, to show it only appears for the right people.
-   - A **Reset** button back to Annthea's real data.
+   - A **"Saving for a home" switch** (the interest-in-buying signal) to show or hide the mortgage card, showing it only appears for the right people.
+   - A **Reset** button back to Annthea's real data, and a live status line (for example "Annthea is Level 2 · 4 of 5 pillars · mortgage card showing").
    - A note that changes apply instantly here as a simulation; in the real app, level-ups apply at the monthly check (§5.3).
-4. **Design principles:** honest value, habits not wealth, never reward borrowing, discreet lending.
+3. **How it works:** the five pillars, the three levels, net value and mortgage readiness, in short cards.
+4. **Design principles:** value first, habits not wealth, never reward borrowing, honest and accessible.
 5. **Footer:** "Prototype: Grove is a fictitious bank. All data is made up."
 
 **If time runs out**, the "try it" controls drop in this order: pillar toggles, then the mortgage signal switch. The balance slider stays, because it shows the level-up in one move. Worst case, the explore page is the explainer plus the clickable phone.
@@ -294,7 +304,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Lifetime ISA:** the tile and sheet say, in plain words, that withdrawing for anything other than a first home (up to £450,000) or retirement from 60 costs a 25% government charge.
 - **Fair treatment:** requirements, downgrade rules and the grace period are fully disclosed, in line with the spirit of the FCA's Consumer Duty and its "fair, clear and not misleading" rule for financial promotions.
 
-## 11. Decisions made (v0.8)
+## 11. Decisions made (v0.9)
 - [x] Bank name: **Grove**, for now (§2)
 - [x] Region: **UK** (£, AER, current account, FSCS)
 - [x] Levels: 5 pillars, tenure is just one pillar, ring shows 4 of 5 for Annthea (§5)
@@ -310,7 +320,8 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] Demo setup: a demo page with an iPhone-style frame for the live demo, then an explore page with an explainer and "try it" controls shared afterwards (§8)
 - [x] Build approach: plain HTML/CSS/JS, one shared prototype for both pages (§9)
 - [x] Hosting: GitHub Pages from the `prototype` branch (§9)
-- [x] Muted text and locked colours (§2)
+- [x] Full colour palette, including the supporting colours added during the build (§2)
+- [x] Habits section labelled **"Your financial habits"** in the app (F-08)
 
 ## 12. Open decisions
 - [ ] Merge the `prototype` branch into `main` (optional; the live links don't need it)
