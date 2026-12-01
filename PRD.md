@@ -4,7 +4,7 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v1.1: UX improvements on branch `v1.1-ux-improvements` (Level card action, tidier value card, "My portfolio" section name). v1.0 is live, tagged `v1.0` |
+| Status | v1.2: two **[Proposed]** design treatments, Momentum and Journey, on branch `treatments` (§13). v1.1 UX improvements on branch `v1.1-ux-improvements`. v1.0 is live, tagged `v1.0` |
 | Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
@@ -328,4 +328,29 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] v1.1: net value card eyebrow shortened to "Your Grove value", legend one item per line with amounts right-aligned (F-04)
 
 ## 12. Open decisions
-None. All decisions for v1.0 are made.
+- [ ] **[Proposed]** Which treatment carries forward: Current, A · Momentum or B · Journey, or a mix (§13). One option is Journey's hero and timeline with Momentum's "What's moving" bars inside the habits card.
+
+## 13. Design treatments (exploration, v1.2) [Proposed]
+
+**Goal:** Annthea should see at a glance **how she's doing and which way she's heading**, and feel good about the direction of travel. Both treatments also shorten the screen by folding the long level / value / perks / habits stack into fewer cards (about 25% shorter: 2,430px → about 1,830px of scroll).
+
+**How to see them:** [`treatments.html`](treatments.html) shows Current, A and B side by side. Each also opens on its own as `index.html?variant=momentum` or `index.html?variant=journey`. The explore page stays on Current.
+
+**Shared by both**
+- Same model, data, sheets and rules as Current. The mortgage card still sits below the habits content, never above level, value or perks (F-15). My portfolio is unchanged.
+- **Compact level card:** a small 4/5 ring, "Grove · Level 2", "£300 from Level 3" and the "Close the £300 gap" button (§5.3). Tapping it opens Levels & pillars.
+- **Benefits card:** replaces the net value card and the perks list. It shows £344 since 2023 and £113 this year (tap for the breakdown), then one row, "4 perks working for you · 4 more unlock at Level 3", that opens All perks.
+- **Mock history** in `data.js` (`progress`): savings (easy-access saver + Lifetime ISA) went from £16,450 in December 2025 to £22,950 now (+40%), rising in 11 of 12 months with a dip in July (holiday). A year ago: safety net £2,700 (45%), deposit £13,750 (55%), 2-month streak, 3 of 5 pillars.
+
+**A · Momentum: progress as a trend**
+1. **"Your direction of travel"** hero: "↑ 40% · Your savings are growing · Up in 11 of the last 12 months", a 12-month line chart with a dashed line showing where she started. Amounts (£16,450 → £22,950) stay masked until she taps Show, so the feel-good percentage works without exposing balances.
+2. Compact level card.
+3. **"What's moving"** (vs December 2025) replaces the habits card: "4 of 4 heading the right way", then safety net 45% → 70% and home deposit 55% → 75%, as bars with a faint marker where she was a year ago, then streak 2 → 14 months and pillars 3 → 4 of 5.
+4. "What Grove gives back" benefits card.
+
+**B · Journey: progress as a path**
+1. **"Where you're heading"** hero: "Next: Level 3, possible by 1 March 2027", then "your safety net around February 2028 and your home deposit around March 2028", with chips: savings up 40% this year, 14-month streak, 3 goals on track.
+2. **"Your journey"** timeline, replacing the level card and habits card. Past milestones are solid (the last two show, with "Show 3 earlier milestones"), then a pulsing **You are here** (Level 2 · 4 of 5 pillars · £344 back from Grove), then dashed upcoming steps: Level 3 (with "Close the £300 gap"), safety net complete (70% bar) and home deposit reached (75% bar). The timeline ends at her own deposit goal, not a mortgage, so the path never reads as a lending promise.
+3. "Your benefits" card.
+
+**Rules kept:** dates for Level 3 say "possible by", because they depend on her paying in. Every chart, bar and timeline step has a text alternative. The pulse respects Reduce Motion. No new perks are tied to borrowing.

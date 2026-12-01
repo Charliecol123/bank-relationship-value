@@ -27,7 +27,8 @@
     accounts: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2M3 9.5h18"/>',
     grow: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 14c0-3.5-2.5-6-7-6 0 4.5 2.5 6.5 7 6z"/>',
     me: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.3 3.2-3.5 5.5-3.5s4.2 1.2 5.5 3.5"/>',
-    reset: '<path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.8-8.3L4 10"/>'
+    reset: '<path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.8-8.3L4 10"/>',
+    arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>'
   };
   function icon(name, size) {
     size = size || 20;
@@ -58,7 +59,8 @@
       period: "lifetime",
       showBalances: false,
       showIds: false,
-      topUp: null
+      topUp: null,
+      showEarlier: false
     };
   }
 
@@ -213,6 +215,114 @@
     return '<div class="skel" style="height:64px;background:none;animation:none"></div><div class="skel" style="height:170px"></div><div class="skel" style="height:210px"></div><div class="skel" style="height:260px"></div>';
   }
 
+  // ---------- Treatments: "Momentum" and "Journey" ----------
+  // Both reuse the same model. They answer "how am I doing, and which way am I heading?"
+  // and fold the long level / value / perks / habits stack into fewer cards.
+  function savingsGrowth(data) {
+    const s = data.progress.savings, a = s[0], b = s[s.length - 1];
+    return { from: a, to: b, pct: Math.round(((b - a) / a) * 100) };
+  }
+
+  function trendSVG(series) {
+    const w = 300, h = 96, pad = 6;
+    const min = Math.min.apply(null, series) * 0.97, max = Math.max.apply(null, series);
+    const x = (i) => pad + (i / (series.length - 1)) * (w - pad * 2);
+    const y = (v) => h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+    const pts = series.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
+    const line = "M" + pts.join(" L");
+    const area = line + " L" + x(series.length - 1).toFixed(1) + "," + h + " L" + x(0).toFixed(1) + "," + h + " Z";
+    const lx = x(series.length - 1), ly = y(series[series.length - 1]);
+    return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="' + pad + '" x2="' + (w - pad) + '" y1="' + y(series[0]).toFixed(1) + '" y2="' + y(series[0]).toFixed(1) + '" class="trend-base"/>' +
+      '<path d="' + area + '" fill="url(#trendFill)"/>' +
+      '<path d="' + line + '" class="trend-line"/>' +
+      '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4.5" class="trend-dot"/></svg>';
+  }
+
+  function compactLevel(d, state, data) {
+    const sub = d.level === 3 ? "All 5 pillars met" : d.missing[0] === "P5" && d.gap > 0 ? gbp(d.gap) + " from Level 3" : d.missing.length + " more pillar" + (d.missing.length > 1 ? "s" : "") + " to Level 3";
+    const action = d.missing[0] === "P5" && d.gap > 0
+      ? '<button class="level-action" data-action="sheet" data-sheet="topup"><span>Close the ' + gbp(d.gap) + " gap</span>" + icon("chevron", 18) + "</button>" : "";
+    return '<div class="card compact-level"><button class="compact-tap" data-action="sheet" data-sheet="levels" aria-label="Grove Level ' + d.level + ". " + d.count + " of 5 pillars met. " + sub + '. Open levels and pillars.">' +
+      '<span class="mini-ring num" aria-hidden="true" style="--p:' + d.count * 20 + '"><span style="position:relative">' + d.count + "<small>/5</small></span></span>" +
+      '<span class="grow1"><span class="level-name" style="font-size:18px;margin:0"><span class="grove">Grove</span> · Level ' + d.level + '</span><span class="muted small">' + sub + "</span></span>" +
+      '<span class="chev">' + icon("chevron", 18) + "</span></button>" + action + "</div>";
+  }
+
+  function benefitsCard(d, state, data, title) {
+    const { unlocked, locked } = perksFor(d.level, data);
+    const v = data.netValue;
+    const icons = unlocked.slice(0, 4).map((p) => '<span class="ic">' + icon(p.icon, 14) + "</span>").join("");
+    return '<div class="section-title"><h2>' + title + '</h2></div><div class="card benefits">' +
+      '<button class="card-tap" data-action="sheet" data-sheet="value" aria-label="Grove has given back ' + gbp(v.lifetime.total) + " since 2023, " + gbp(v.year.total) + ' this year. See breakdown.">' +
+      '<div class="benefit-row"><span class="value-amount num" style="font-size:40px;margin:0"><span class="cur" style="font-size:24px;vertical-align:10px">£</span>' + v.lifetime.total + "</span>" +
+      '<span class="muted small" style="text-align:right">since 2023<br><b style="color:var(--text)">' + gbp(v.year.total) + "</b> this year</span></div></button>" +
+      '<button class="perk-summary" data-action="sheet" data-sheet="perks"><span class="ic-stack" aria-hidden="true">' + icons + "</span>" +
+      '<span class="grow1"><b>' + unlocked.length + " perks working for you</b>" + (locked.length ? '<span class="muted small">' + locked.length + " more unlock at Level 3</span>" : "") + "</span>" +
+      '<span class="chev">' + icon("chevron", 18) + "</span></button></div>";
+  }
+
+  // A · Momentum: progress as a trend
+  function momentumBody(d, state, data) {
+    const g = savingsGrowth(data), pr = data.progress, h = data.habits, t = pr.then;
+    const amounts = state.showBalances ? gbp(g.from) + " → " + gbp(g.to) : "£••• → £•••";
+    const hero = '<div class="card trend-card">' +
+      '<div class="value-top"><p class="eyebrow" style="margin:0">Your direction of travel</p>' +
+      '<button class="reveal-btn" data-action="toggle-balances" aria-pressed="' + state.showBalances + '">' + icon(state.showBalances ? "eyeOff" : "eye", 16) + (state.showBalances ? "Hide" : "Show") + "</button></div>" +
+      '<div class="trend-head"><span class="trend-big num">' + icon("arrowUp", 26) + g.pct + '%</span><span class="trend-copy"><b>Your savings are growing</b><span class="muted small">Up in ' + pr.monthsUp + " of the last 12 months</span></span></div>" +
+      '<div class="trend-chart" role="img" aria-label="Savings up ' + g.pct + "% since " + pr.fromLabel + ", rising in " + pr.monthsUp + ' of the last 12 months.">' + trendSVG(pr.savings) + "</div>" +
+      '<div class="trend-axis"><span>' + pr.fromLabel + '</span><span class="num">' + amounts + "</span><span>Now</span></div></div>";
+
+    const moveBar = (label, thenV, nowV, goal, blue) => {
+      const a = pct(thenV, goal), b = pct(nowV, goal);
+      return '<div class="habit"><div class="habit-row"><span class="h">' + label + '</span><span class="delta num">' + icon("arrowUp", 14) + a + "% → " + b + "%</span></div>" +
+        '<div class="bar then-bar' + (blue ? " blue" : "") + '" role="img" aria-label="' + label + " " + b + "% saved, up from " + a + '% a year ago"><span style="width:' + b + '%"></span><i style="left:' + a + '%"></i></div></div>';
+    };
+    const moving = '<div class="section-title"><h2>What\'s moving</h2><span class="muted small">vs ' + pr.fromLabel + "</span></div>" +
+      '<div class="card">' +
+      '<p class="all-up">' + icon("check", 16) + "4 of 4 heading the right way</p>" +
+      moveBar("Safety net", t.emergency, h.emergency.saved, h.emergency.goal, false) +
+      moveBar("Home deposit", t.deposit, h.deposit.saved, h.deposit.goal, true) +
+      '<div class="habit"><div class="habit-row"><span class="h">Savings streak</span><span class="delta num">' + icon("arrowUp", 14) + t.streak + " → " + h.streakMonths + " months</span></div></div>" +
+      '<div class="habit"><div class="habit-row"><span class="h">Level pillars</span><span class="delta num">' + icon("arrowUp", 14) + t.pillars + " → " + d.count + " of 5</span></div></div>" +
+      '<p class="muted small" style="margin:12px 0 0">The faint marker on each bar shows where you were a year ago.</p></div>';
+
+    return hero + compactLevel(d, state, data) + moving + benefitsCard(d, state, data, "What Grove gives back");
+  }
+
+  // B · Journey: progress as a path
+  function journeyBody(d, state, data) {
+    const pr = data.progress, h = data.habits, g = savingsGrowth(data);
+    const l3date = d.gap > 0 ? topUpOptions(d.gap, data)[0].date : null;
+    const nextLine = d.level === 3 ? "Next: your safety net, around " + pr.emergencyDue
+      : d.missing[0] === "P5" ? "Next: Level 3, possible by " + l3date : "Next: Level 3";
+    const hero = '<div class="card journey-hero"><p class="eyebrow">Where you\'re heading</p>' +
+      "<h3>" + nextLine + "</h3>" +
+      '<p class="muted small" style="margin:4px 0 12px">Then ' + (d.level === 3 ? "" : "your safety net around " + pr.emergencyDue + " and ") + "your home deposit around " + h.deposit.onTrack + ".</p>" +
+      '<div class="chips"><span class="chip">' + icon("arrowUp", 14) + "Savings up " + g.pct + "% this year</span>" +
+      '<span class="chip">' + h.streakMonths + "-month streak</span><span class=\"chip\">3 goals on track</span></div></div>";
+
+    const past = pr.milestones.slice();
+    if (d.level === 3) past.push({ when: "This month", title: "Reached Level 3", detail: "Your boost is now +1.00% AER" });
+    const shown = state.showEarlier ? past : past.slice(-2);
+    const hidden = past.length - shown.length;
+    const node = (cls, dot, title, detail, extra) => '<li class="jn ' + cls + '"><span class="dot" aria-hidden="true">' + dot + '</span><div class="jn-body"><div class="t">' + title + '</div><div class="d">' + detail + "</div>" + (extra || "") + "</div></li>";
+    const earlierBtn = past.length > 2
+      ? '<li class="jn more"><span class="dot" aria-hidden="true"></span><button class="link small" data-action="toggle-earlier" aria-expanded="' + !!state.showEarlier + '">' + (state.showEarlier ? "Show fewer" : "Show " + hidden + " earlier milestone" + (hidden > 1 ? "s" : "")) + "</button></li>" : "";
+    const pastNodes = shown.map((m) => node("done", icon("check", 12), m.title, m.when + " · " + m.detail)).join("");
+    const nowNode = node("now", "", "You are here", "Level " + d.level + " · " + d.count + " of 5 pillars · " + gbp(data.netValue.lifetime.total) + " back from Grove");
+    const bar = (saved, goal, blue) => '<div class="bar' + (blue ? " blue" : "") + '" role="img" aria-label="' + pct(saved, goal) + '% of the way" style="margin-top:8px"><span style="width:' + pct(saved, goal) + '%"></span></div>';
+    const l3 = d.level === 3 ? "" : node("next", "", "Level 3", (l3date ? "Possible by " + l3date + " · " : "") + d.count + " of 5 pillars met",
+      d.missing[0] === "P5" && d.gap > 0 ? '<button class="level-action" style="margin-top:10px" data-action="sheet" data-sheet="topup"><span>Close the ' + gbp(d.gap) + " gap</span>" + icon("chevron", 18) + "</button>" : "");
+    const future = l3 +
+      node("next", "", "Safety net complete", "Around " + pr.emergencyDue + " · " + pct(h.emergency.saved, h.emergency.goal) + "% there", bar(h.emergency.saved, h.emergency.goal)) +
+      node("next goal", icon("house", 14), "Home deposit reached", "Around " + h.deposit.onTrack + " · " + pct(h.deposit.saved, h.deposit.goal) + "% there", bar(h.deposit.saved, h.deposit.goal, true));
+    const journey = '<div class="section-title"><h2>Your journey</h2></div><div class="card"><ol class="journey">' + earlierBtn + pastNodes + nowNode + future + "</ol></div>";
+
+    return hero + journey + benefitsCard(d, state, data, "Your benefits");
+  }
+
   // ---------- Sheets ----------
   function sheetLevels(d, state, data) {
     const rows = data.pillars.map((p) => {
@@ -362,7 +472,10 @@
     function content(d) {
       return '<header class="app-header"><div><p class="hello">' + greeting() + ",</p><h1>" + data.customer.firstName + "</h1></div>" +
         '<button class="avatar" data-action="sheet" data-sheet="profile" aria-label="Open profile">' + data.customer.initials + "</button></header>" +
-        levelCard(d, state, data) + valueCard(state, data) + perksCard(d, data) + habitsCard(data) + mortgageCard(d) + productsCard(d, state, data) +
+        (opts.variant === "momentum" ? momentumBody(d, state, data)
+          : opts.variant === "journey" ? journeyBody(d, state, data)
+          : levelCard(d, state, data) + valueCard(state, data) + perksCard(d, data) + habitsCard(data)) +
+        mortgageCard(d) + productsCard(d, state, data) +
         '<p class="proto-label">Prototype: Grove is a fictitious bank. All data is made up.</p>';
     }
 
@@ -432,6 +545,7 @@
       else if (a === "close") closeSheet();
       else if (a === "period") { state.period = el.dataset.period; render(); }
       else if (a === "toggle-balances") { state.showBalances = !state.showBalances; render(); }
+      else if (a === "toggle-earlier") { state.showEarlier = !state.showEarlier; render(); const b = scroll.querySelector('[data-action="toggle-earlier"]'); if (b) b.focus({ preventScroll: true }); }
       else if (a === "toggle-ids") { state.showIds = !state.showIds; render(); }
       else if (a === "dismiss-mortgage") { state.mortgageDismissed = true; render(); toast("Hidden for 90 days. You can change this in your profile."); }
       else if (a === "toggle-mortgage-setting") {

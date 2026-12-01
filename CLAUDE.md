@@ -9,7 +9,8 @@ Hackday prototype for **Grove**, a fictitious UK bank. A "My Relationship" scree
 |---|---|
 | `index.html` | Demo page: the app in a CSS iPhone frame, scaled to fit. Shortcuts: `R` reset, `A` anniversary celebration |
 | `explore.html` | Share page: explainer + "Try it" controls (balance slider, pillar toggles P1–P4, "Saving for a home" switch, reset). Frame is dropped below 600px wide |
-| `app.js` | The phone app, shared by both pages: `Grove.mount(el, data, opts)` returns `{ state, set, reset, celebrate, ... }` |
+| `treatments.html` | Compare page: Current, A · Momentum and B · Journey side by side in iframes. Each is also `index.html?variant=momentum` / `?variant=journey` (PRD §13) |
+| `app.js` | The phone app, shared by both pages: `Grove.mount(el, data, opts)` (`opts.variant`: `classic`, `momentum` or `journey`) returns `{ state, set, reset, celebrate, ... }` |
 | `data.js` | Annthea's mock data as `window.GROVE_DATA` (a script, not JSON, so pages work from `file://`) |
 | `styles.css` | All styles; brand colours are CSS variables at the top |
 | `docs/` | PRD template, discovery questions, prompt |

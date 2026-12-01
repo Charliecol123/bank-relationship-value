@@ -376,3 +376,76 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
   .ex-brand { margin-bottom: 24px; }
   .ex-intro { padding: 14px 18px; border-bottom: 1px solid var(--line); }
 }
+
+/* ---------- Treatments: Momentum (A) and Journey (B) ---------- */
+.grow1 { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; }
+.trend-card { position: relative; overflow: hidden; }
+.trend-card::before {
+  content: ""; position: absolute; right: -70px; top: -70px; width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(94,230,176,0.16), transparent 70%); pointer-events: none;
+}
+.trend-head { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; position: relative; }
+.trend-big { display: inline-flex; align-items: center; gap: 2px; font-size: 46px; font-weight: 700; letter-spacing: -0.035em; color: var(--accent); line-height: 1; }
+.trend-copy { display: grid; gap: 2px; font-size: 15px; }
+.trend-chart { height: 96px; margin: 10px -4px 0; }
+.trend-chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.trend-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.trend-base { stroke: rgba(255,255,255,0.18); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.trend-dot { fill: var(--accent); stroke: var(--card); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.trend-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.trend-axis .num { color: var(--text); font-weight: 600; }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.then-bar { position: relative; overflow: visible; }
+.then-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,0.55); }
+.all-up { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.compact-level { padding: 14px 16px; }
+.compact-tap { display: flex; width: 100%; align-items: center; gap: 14px; }
+.mini-ring {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 700;
+  background: conic-gradient(var(--accent) calc(var(--p, 80) * 1%), rgba(255,255,255,0.09) 0); position: relative;
+}
+.mini-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--card); }
+
+.mini-ring small { font-size: 11px; color: var(--muted); }
+.benefits .benefit-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.perk-summary { display: flex; width: 100%; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); text-align: left; }
+.ic-stack { display: flex; flex: none; }
+.ic-stack .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); color: var(--accent); border: 2px solid var(--card); margin-left: -8px; }
+.ic-stack .ic:first-child { margin-left: 0; }
+.journey-hero { position: relative; overflow: hidden; }
+.journey-hero h3 { font-size: 22px; letter-spacing: -0.02em; margin: 0; line-height: 1.25; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 5px 10px; }
+.journey { list-style: none; margin: 0; padding: 0; }
+.jn { position: relative; display: flex; gap: 14px; padding-bottom: 18px; }
+.jn:last-child { padding-bottom: 0; }
+.jn::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--accent); opacity: .55; }
+.jn:last-child::before { display: none; }
+.jn.now::before, .jn.next::before { background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.22) 0 4px, transparent 4px 8px); opacity: 1; }
+.jn .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1; }
+.jn.done .dot { background: var(--accent); color: var(--accent-ink); }
+.jn.more .dot { background: transparent; border: 2px dotted var(--accent); opacity: .6; transform: scale(.7); }
+.jn.more { align-items: center; }
+.jn.now .dot { background: var(--card); border: 3px solid var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+.jn.next .dot { background: var(--card); border: 2px solid rgba(255,255,255,0.28); color: var(--muted); }
+.jn.goal .dot { border-color: var(--secondary); color: var(--secondary); }
+.jn-body { flex: 1; min-width: 0; padding-top: 2px; }
+.jn .t { font-weight: 600; font-size: 15px; }
+.jn .d { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.jn.done .t { color: var(--muted); font-weight: 500; }
+.jn.now .t { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .jn.now .dot { animation: here 2.4s ease-in-out infinite; }
+  @keyframes here { 50% { box-shadow: 0 0 0 10px rgba(94,230,176,0.05); } }
+}
+
+/* Compare page */
+.compare-page { background: #07090A; min-height: 100vh; padding: 24px; }
+.compare-head { max-width: 1400px; margin: 0 auto 18px; color: var(--text); }
+.compare-head h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
+.compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1400px; margin: 0 auto; }
+.compare-col h2 { font-size: 16px; margin: 0 0 4px; }
+.compare-col p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; min-height: 3.6em; }
+.compare-col iframe { width: 100%; height: min(86vh, 900px); border: 1px solid var(--line); border-radius: 18px; background: #07090A; }
+.compare-col a { color: var(--secondary); font-size: 13px; font-weight: 600; }
+@media (max-width: 1000px) { .compare-grid { grid-template-columns: 1fr; } .compare-col iframe { height: 880px; } }

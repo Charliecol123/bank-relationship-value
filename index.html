@@ -15,7 +15,9 @@
   <script src="app.js"></script>
   <script>
     const stage = document.getElementById("stage");
-    const app = Grove.mount(stage, window.GROVE_DATA);
+    // ?variant=momentum or ?variant=journey shows a design treatment (see treatments.html).
+    const variant = new URLSearchParams(location.search).get("variant") || "classic";
+    const app = Grove.mount(stage, window.GROVE_DATA, { variant });
 
     // Fit the phone to the window (and scale up on big screens for the room).
     function fit() {

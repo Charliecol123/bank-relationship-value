@@ -90,6 +90,22 @@ window.GROVE_DATA = {
 
   mortgage: { multiple: 4.5, borrow: 247500, home: 250000, depositPct: 10, fee: 999 },
 
+  // Used by the "Momentum" and "Journey" treatments. Savings = easy-access saver + Lifetime ISA.
+  progress: {
+    fromLabel: "Dec 2025",
+    savings: [16450, 17010, 17580, 18130, 18700, 19260, 19820, 19560, 20260, 20940, 21620, 22300, 22950], // Dec 2025 → now; dip in July (holiday)
+    monthsUp: 11,
+    then: { emergency: 2700, deposit: 13750, streak: 2, pillars: 3 },
+    milestones: [
+      { when: "March 2023", title: "Joined Grove", detail: "Opened your current account and Lifetime ISA" },
+      { when: "October 2023", title: "Reached Level 2", detail: "Your +0.50% savings boost started" },
+      { when: "February 2026", title: "Safety net passed halfway", detail: "Half of your £6,000 goal" },
+      { when: "September 2026", title: "12-month savings streak", detail: "Saved something every month for a year" },
+      { when: "November 2026", title: "A year of paying your card in full", detail: "No card interest paid" }
+    ],
+    emergencyDue: "February 2028"
+  },
+
   lifetime: [
     { name: "Lifetime Level 2", a: { label: "Years as a customer", have: 3, need: 7 }, b: { label: "Annual reviews at Level 2+", have: 3, need: 5 } },
     { name: "Lifetime Level 3", a: { label: "Years as a customer", have: 3, need: 10 }, b: { label: "Annual reviews at Level 3", have: 0, need: 7 } }
