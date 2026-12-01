@@ -4,7 +4,7 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v1.0: prototype built and live (class exercise / hackday) |
+| Status | v1.0: prototype built and live, tagged `v1.0` (class exercise / hackday) |
 | Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
@@ -288,7 +288,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Files:** `index.html` (demo page), `explore.html` (explore page), shared `app.js` and `styles.css` for the phone prototype, and `data.js` for the mock data (a script rather than JSON, so the pages also work offline from a local copy). Both pages render the same prototype from the same data, so they can't drift apart.
 - **iPhone frame:** drawn in CSS (rounded corners, notch, status bar showing 9:41). No Apple artwork or logos.
 - **State:** the "try it" controls change a copy of the mock data in memory. Nothing is saved; refreshing resets it.
-- **Hosting:** **GitHub Pages**, served from the `prototype` branch of this (public) repo. Anything pushed to that branch goes live within a couple of minutes. Test the link on the presentation laptop beforehand, and keep a local copy in case the venue Wi-Fi fails.
+- **Hosting:** **GitHub Pages**, served from the `main` branch of this (public) repo. Anything pushed to `main` goes live within a couple of minutes. Test the link on the presentation laptop beforehand, and keep a local copy in case the venue Wi-Fi fails.
 - **Backup:** record a 60-second screen capture of the demo flow, in case the link or laptop fails on the day.
 - **Presenting:** open the demo page full screen in the browser (no address bar). Use browser zoom if the room needs bigger numbers.
 
@@ -319,9 +319,9 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] Demo audience: the hackathon audience at the final demo (§8)
 - [x] Demo setup: a demo page with an iPhone-style frame for the live demo, then an explore page with an explainer and "try it" controls shared afterwards (§8)
 - [x] Build approach: plain HTML/CSS/JS, one shared prototype for both pages (§9)
-- [x] Hosting: GitHub Pages from the `prototype` branch (§9)
+- [x] Hosting: GitHub Pages from the `main` branch (§9). `prototype` was merged into `main` and tagged **v1.0**
 - [x] Full colour palette, including the supporting colours added during the build (§2)
 - [x] Habits section labelled **"Your good money habits"** in the app (F-08), replacing "Your financial habits"
 
 ## 12. Open decisions
-- [ ] Merge the `prototype` branch into `main` (optional; the live links don't need it)
+None. All decisions for v1.0 are made.

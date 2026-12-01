@@ -14,6 +14,7 @@ Plain HTML, CSS and JavaScript: no install or build step. Open either file in a 
 | `app.js` | The phone app, shared by both pages |
 | `styles.css` | Shared styles |
 | `data.js` | Annthea's mock data |
+| `CLAUDE.md` | Briefing for Claude Code sessions: key decisions, files, how to deploy |
 
 ## Docs
 - **[PRD.md](PRD.md):** the product requirements (start here)
