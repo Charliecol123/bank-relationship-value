@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript: no install or build step. Open either file in a 
 |---|---|
 | `app.js` | The phone app, shared by both pages |
 | `styles.css` | Shared styles |
-| `data.js` | Alison's mock data |
+| `data.js` | Annthea's mock data |
 
 ## Docs
 - **[PRD.md](PRD.md):** the product requirements (start here)

@@ -13,17 +13,17 @@
       <div class="ex-brand"><span class="logo" id="logo"></span>Grove<span class="tag">Hackday prototype</span></div>
 
       <section class="ex-hero">
-        <h1>Your bank knows your good habits. <em>It should show you what they're worth.</em></h1>
+        <h1>Your bank knows your good financial habits. <em>It should show you what they're worth.</em></h1>
         <p>Hotel apps make you feel valued with levels, perks and progress. Banks rarely do. Grove's <b style="color:var(--text)">My Relationship</b> screen shows customers their level, the habits they've built, and one honest number: what being with the bank has actually saved and earned them.</p>
       </section>
 
       <section class="ex-section">
         <div class="tryit" aria-labelledby="try-title">
           <h2 id="try-title">Try it</h2>
-          <p class="sub">Meet Alison, 34, a Grove customer for 3 years. Change her situation and watch the phone update. Tap around the phone too: the level card, the value, perks and the profile all open.</p>
+          <p class="sub">Meet Annthea, 34, a Grove customer for 3 years. Change her situation and watch the phone update. Tap around the phone too: the level card, the value, perks and the profile all open.</p>
 
           <div class="ctrl">
-            <div class="ctrl-head"><label for="bal">Alison's average balance</label><output id="bal-out" for="bal" class="num">£4,700</output></div>
+            <div class="ctrl-head"><label for="bal">Annthea's average balance</label><output id="bal-out" for="bal" class="num">£4,700</output></div>
             <input type="range" id="bal" min="4000" max="6000" step="50" value="4700" aria-describedby="bal-help">
             <div class="range-scale"><span>£4,000</span><b>£5,000 · Level 3</b><span>£6,000</span></div>
             <p class="help" id="bal-help">She has 4 of 5 pillars. Push her balance past £5,000 to meet the last one and reach Level 3.</p>
@@ -38,7 +38,7 @@
           <div class="ctrl">
             <div class="ctrl-head"><span class="lbl" id="mort-lbl">Mortgage card</span></div>
             <div class="toggles"><button class="tgl" id="interest" aria-labelledby="interest-lbl"><span id="interest-lbl">Saving for a home</span><span class="switch" role="switch" aria-checked="true"></span></button></div>
-            <p class="help">The card only appears for people whose habits suggest they're ready <em>and</em> who've shown they want to buy (a Lifetime ISA or a home goal). Turning off Income in or Saving habit hides it too.</p>
+            <p class="help">The card only appears for people whose financial habits suggest they're ready <em>and</em> who've shown they want to buy (a Lifetime ISA or a home goal). Turning off Income in or Saving habit hides it too.</p>
           </div>
 
           <button class="reset" id="reset"></button>
@@ -56,7 +56,7 @@
           <div class="ex-card"><div class="k">3 levels</div><h3>Clear rules</h3>
             <ul><li><b>Level 1:</b> open an account</li><li><b>Level 2:</b> any 3 pillars. +0.50% savings boost, no fees abroad</li><li><b>Level 3:</b> all 5. +1.00% boost, debit cashback, no mortgage product fee</li></ul></div>
           <div class="ex-card"><div class="k">Net value</div><h3>One honest number</h3>
-            <p>Bonus interest + fees waived + cashback, <b style="color:var(--text)">minus</b> any fees and interest you paid. No points to decode. Alison: £344 since 2023.</p></div>
+            <p>Bonus interest + fees waived + cashback, <b style="color:var(--text)">minus</b> any fees and interest you paid. No points to decode. Annthea: £344 since 2023.</p></div>
           <div class="ex-card"><div class="k">Mortgage readiness</div><h3>Habits that lead somewhere</h3>
             <p>Regular salary, a growing deposit and on-time payments add up. A quiet card shows what she could borrow, never "you're approved".</p></div>
         </div>
@@ -65,7 +65,7 @@
       <section class="ex-section">
         <h2>Design principles</h2>
         <div class="ex-grid">
-          <div class="ex-card"><h3>Value first, upsell last</h3><p>The level and value come first. The mortgage card sits below the habits and is easy to dismiss.</p></div>
+          <div class="ex-card"><h3>Value first, upsell last</h3><p>The level and value come first. The mortgage card sits below the financial habits and is easy to dismiss.</p></div>
           <div class="ex-card"><h3>Habits, not wealth</h3><p>Level 2 needs no balance at all. Savings streaks and on-time payments are celebrated.</p></div>
           <div class="ex-card"><h3>Never reward borrowing</h3><p>No perks for credit card spending. Lending is suggested on affordability signals, not as a loyalty prize.</p></div>
           <div class="ex-card"><h3>Honest and accessible</h3><p>Every rule disclosed, value shown net of what you paid, text for every ring and bar, Reduce Motion respected.</p></div>
@@ -90,7 +90,7 @@
     const bal = document.getElementById("bal"), balOut = document.getElementById("bal-out");
     const togglesEl = document.getElementById("toggles"), interest = document.getElementById("interest"), statusEl = document.getElementById("status");
     document.getElementById("logo").innerHTML = Grove.icon("grow", 18);
-    document.getElementById("reset").innerHTML = Grove.icon("reset", 16) + "Reset to Alison's real data";
+    document.getElementById("reset").innerHTML = Grove.icon("reset", 16) + "Reset to Annthea's real data";
 
     const names = { P1: "Income in", P2: "Saving habit", P3: "Products", P4: "Tenure", P5: "Balance" };
     togglesEl.innerHTML = ["P1", "P2", "P3", "P4", "P5"].map((id) =>
@@ -104,7 +104,7 @@
       togglesEl.querySelectorAll("[data-pillar]").forEach((b) => b.querySelector(".switch").setAttribute("aria-checked", String(d.met[b.dataset.pillar])));
       interest.querySelector(".switch").setAttribute("aria-checked", String(state.buyingInterest));
       const mort = d.showMortgage ? "mortgage card showing" : "mortgage card hidden";
-      statusEl.innerHTML = "Alison is <b>Level " + d.level + "</b> · " + d.count + " of 5 pillars" + (d.grace ? " · in grace period" : "") + " · " + mort;
+      statusEl.innerHTML = "Annthea is <b>Level " + d.level + "</b> · " + d.count + " of 5 pillars" + (d.grace ? " · in grace period" : "") + " · " + mort;
     }
 
     const app = Grove.mount(wrap, data, { onChange: sync });

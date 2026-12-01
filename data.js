@@ -1,9 +1,9 @@
-/* Grove prototype: mock data for Alison. All data is fictitious.
+/* Grove prototype: mock data for Annthea. All data is fictitious.
    Loaded as a script (not JSON) so the pages also work offline from file://. */
 window.GROVE_DATA = {
   customer: {
-    firstName: "Alison",
-    fullName: "Alison Reid",
+    firstName: "Annthea",
+    fullName: "Annthea Reid",
     initials: "AR",
     joinedYear: 2023,
     joinedLabel: "14 March 2023",
