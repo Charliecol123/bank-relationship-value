@@ -92,7 +92,7 @@
     document.getElementById("logo").innerHTML = Grove.icon("grow", 18);
     document.getElementById("reset").innerHTML = Grove.icon("reset", 16) + "Reset to Annthea's real data";
 
-    const names = { P1: "Income in", P2: "Saving habit", P3: "Products", P4: "Tenure", P5: "Balance" };
+    const names = { P1: "Income in", P2: "Saving habit", P3: "Portfolio", P4: "Tenure", P5: "Balance" };
     togglesEl.innerHTML = ["P1", "P2", "P3", "P4", "P5"].map((id) =>
       '<button class="tgl" data-pillar="' + id + '"' + (id === "P5" ? ' disabled title="Set by the balance slider"' : "") + '><span>' + names[id] + (id === "P5" ? ' <span class="muted small">(slider)</span>' : "") +
       '</span><span class="switch" role="switch" aria-checked="true" aria-label="' + names[id] + '"></span></button>').join("");

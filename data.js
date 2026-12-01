@@ -24,7 +24,7 @@ window.GROVE_DATA = {
   pillars: [
     { id: "P1", name: "Income in", rule: "Salary or £500+ paid in, in each of the last 3 months", status: "Salary paid in every month", hint: "get your salary or £500+ paid in each month" },
     { id: "P2", name: "Saving habit", rule: "Saved in at least 6 of the last 12 months", status: "14 months in a row", hint: "save something in 6 of the last 12 months" },
-    { id: "P3", name: "Products", rule: "Hold 3 or more Grove products", status: "4 products", hint: "hold 3 or more Grove products" },
+    { id: "P3", name: "Portfolio", rule: "Hold 3 or more items in your Grove portfolio", status: "4 items", hint: "hold 3 or more items in your Grove portfolio" },
     { id: "P4", name: "Tenure", rule: "Grove customer for 2+ years", status: "3 years", hint: "stay with Grove for 2 years" },
     { id: "P5", name: "Balance", rule: "£5,000+ average across current account and easy-access saver (last 3 months)", status: "", hint: "" }
   ],
@@ -53,7 +53,7 @@ window.GROVE_DATA = {
     lifetime: {
       label: "since 2023",
       lines: [
-        { label: "Bonus interest (+0.50% AER)", amount: 33 },
+        { label: "Bonus interest (+0.50% AER)", amount: 33, note: "On your easy-access saver only, since you reached Level 2 in October 2023. It grows as your saver grows." },
         { label: "Card fees abroad waived", amount: 262 },
         { label: "ATM fees abroad waived", amount: 49 },
         { label: "Cashback", amount: 0, note: "Level 3 perk" },
@@ -64,7 +64,7 @@ window.GROVE_DATA = {
     year: {
       label: "this year",
       lines: [
-        { label: "Bonus interest (+0.50% AER)", amount: 17 },
+        { label: "Bonus interest (+0.50% AER)", amount: 17, note: "On your easy-access saver only. It grows as your saver grows." },
         { label: "Card fees abroad waived", amount: 81 },
         { label: "ATM fees abroad waived", amount: 15 },
         { label: "Cashback", amount: 0, note: "Level 3 perk" },
@@ -97,7 +97,7 @@ window.GROVE_DATA = {
     monthsUp: 11,
     then: { emergency: 2700, deposit: 13750, streak: 2, pillars: 3 },
     milestones: [
-      { when: "March 2023", title: "Joined Grove", detail: "Opened your current account and Lifetime ISA" },
+      { when: "March 2023", title: "Joined Grove", detail: "Opened your current account, then your Lifetime ISA in April" },
       { when: "October 2023", title: "Reached Level 2", detail: "Your +0.50% savings boost started" },
       { when: "February 2026", title: "Safety net passed halfway", detail: "Half of your £6,000 goal" },
       { when: "September 2026", title: "12-month savings streak", detail: "Saved something every month for a year" },

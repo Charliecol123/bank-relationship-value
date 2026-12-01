@@ -57,7 +57,7 @@
       mortgageDismissed: false,
       mortgageOff: false,
       period: "lifetime",
-      showBalances: false,
+      showBalances: true, // fake balances shown by default; "Hide balances" masks them
       showIds: false,
       topUp: null,
       showEarlier: false
@@ -202,8 +202,8 @@
         '<div><div class="pb num">' + (p.credit && state.showBalances ? "−" : "") + bal + '</div><div class="ps">' + p.sub + "</div></div></button>";
     }).join("");
     const chip = d.met.P3
-      ? '<span class="pillar-chip">' + icon("check", 14) + "Products pillar met: 4 products (3 needed)</span>"
-      : '<span class="pillar-chip off">Products pillar not met (simulated)</span>';
+      ? '<span class="pillar-chip">' + icon("check", 14) + "Portfolio pillar met: 4 items (3 needed)</span>"
+      : '<span class="pillar-chip off">Portfolio pillar not met (simulated)</span>';
     return '<div class="section-title"><h2>My portfolio</h2><button class="reveal-btn" data-action="toggle-balances" aria-pressed="' + state.showBalances + '">' +
       icon(state.showBalances ? "eyeOff" : "eye", 16) + (state.showBalances ? "Hide" : "Show") + " balances</button></div>" +
       '<div style="margin:0 0 10px">' + chip + "</div>" +
@@ -295,14 +295,24 @@
   function journeyBody(d, state, data) {
     const pr = data.progress, h = data.habits, g = savingsGrowth(data);
     const l3date = d.gap > 0 ? topUpOptions(d.gap, data)[0].date : null;
-    const nextLine = d.level === 3 ? "Next: your safety net, around " + pr.emergencyDue
-      : d.missing[0] === "P5" ? "Next: Level 3, possible by " + l3date : "Next: Level 3";
+    // The level card above already says what's next for Level 3, so the hero sums up all her goals.
+    const goals = (d.level === 3 ? [] : ["Level 3 " + (l3date ? "possible by " + l3date : "next")])
+      .concat(["your safety net around " + pr.emergencyDue, "your home deposit around " + h.deposit.onTrack]);
+    const list = goals.slice(0, -1).join(", ") + " and " + goals[goals.length - 1];
     const hero = '<div class="card journey-hero"><p class="eyebrow">Where you\'re heading</p>' +
-      "<h3>" + nextLine + "</h3>" +
-      '<p class="muted small" style="margin:4px 0 12px">Then ' + (d.level === 3 ? "" : "your safety net around " + pr.emergencyDue + " and ") + "your home deposit around " + h.deposit.onTrack + ".</p>" +
+      "<h3>You're on track for " + (goals.length === 3 ? "all 3" : "both") + " goals</h3>" +
+      '<p class="muted small" style="margin:4px 0 12px">' + list.charAt(0).toUpperCase() + list.slice(1) + ".</p>" +
       '<div class="chips"><span class="chip">' + icon("arrowUp", 14) + "Savings up " + g.pct + "% this year</span>" +
-      '<span class="chip">' + h.streakMonths + "-month streak</span><span class=\"chip\">3 goals on track</span></div></div>";
+      '<span class="chip">' + h.streakMonths + "-month savings streak</span></div></div>";
 
+    return levelCard(d, state, data) + hero + journeyTimeline(d, state, data, { bars: true }) + benefitsCard(d, state, data, "Your benefits");
+  }
+
+  // The milestone timeline: past → You are here → next. Used by Journey and by Current (after the value card).
+  // opts.bars: show progress bars on upcoming goals (off in Current, where the habits card already shows them).
+  function journeyTimeline(d, state, data, opts) {
+    const pr = data.progress, h = data.habits;
+    const l3date = d.gap > 0 ? topUpOptions(d.gap, data)[0].date : null;
     const past = pr.milestones.slice();
     if (d.level === 3) past.push({ when: "This month", title: "Reached Level 3", detail: "Your boost is now +1.00% AER" });
     const shown = state.showEarlier ? past : past.slice(-2);
@@ -312,15 +322,12 @@
       ? '<li class="jn more"><span class="dot" aria-hidden="true"></span><button class="link small" data-action="toggle-earlier" aria-expanded="' + !!state.showEarlier + '">' + (state.showEarlier ? "Show fewer" : "Show " + hidden + " earlier milestone" + (hidden > 1 ? "s" : "")) + "</button></li>" : "";
     const pastNodes = shown.map((m) => node("done", icon("check", 12), m.title, m.when + " · " + m.detail)).join("");
     const nowNode = node("now", "", "You are here", "Level " + d.level + " · " + d.count + " of 5 pillars · " + gbp(data.netValue.lifetime.total) + " back from Grove");
-    const bar = (saved, goal, blue) => '<div class="bar' + (blue ? " blue" : "") + '" role="img" aria-label="' + pct(saved, goal) + '% of the way" style="margin-top:8px"><span style="width:' + pct(saved, goal) + '%"></span></div>';
-    const l3 = d.level === 3 ? "" : node("next", "", "Level 3", (l3date ? "Possible by " + l3date + " · " : "") + d.count + " of 5 pillars met",
-      d.missing[0] === "P5" && d.gap > 0 ? '<button class="level-action" style="margin-top:10px" data-action="sheet" data-sheet="topup"><span>Close the ' + gbp(d.gap) + " gap</span>" + icon("chevron", 18) + "</button>" : "");
+    const bar = (saved, goal, blue) => !opts.bars ? "" : '<div class="bar' + (blue ? " blue" : "") + '" role="img" aria-label="' + pct(saved, goal) + '% of the way" style="margin-top:8px"><span style="width:' + pct(saved, goal) + '%"></span></div>';
+    const l3 = d.level === 3 ? "" : node("next", "", "Level 3", (l3date ? "Possible by " + l3date + " · " : "") + d.count + " of 5 pillars met");
     const future = l3 +
       node("next", "", "Safety net complete", "Around " + pr.emergencyDue + " · " + pct(h.emergency.saved, h.emergency.goal) + "% there", bar(h.emergency.saved, h.emergency.goal)) +
       node("next goal", icon("house", 14), "Home deposit reached", "Around " + h.deposit.onTrack + " · " + pct(h.deposit.saved, h.deposit.goal) + "% there", bar(h.deposit.saved, h.deposit.goal, true));
-    const journey = '<div class="section-title"><h2>Your journey</h2></div><div class="card"><ol class="journey">' + earlierBtn + pastNodes + nowNode + future + "</ol></div>";
-
-    return hero + journey + benefitsCard(d, state, data, "Your benefits");
+    return '<div class="section-title"><h2>Your journey</h2></div><div class="card"><ol class="journey">' + earlierBtn + pastNodes + nowNode + future + "</ol></div>";
   }
 
   // ---------- Sheets ----------
@@ -470,12 +477,13 @@
       sheetBody = $(".sheet-body"), toastEl = $(".toast"), cele = $(".celebrate");
 
     function content(d) {
-      return '<header class="app-header"><div><p class="hello">' + greeting() + ",</p><h1>" + data.customer.firstName + "</h1></div>" +
+      return '<header class="app-header"><div><p class="brand-lockup"><span class="logo" aria-hidden="true">' + icon("grow", 15) + "</span>Grove</p>" + '<p class="hello">' + greeting() + ",</p><h1>" + data.customer.firstName + "</h1></div>" +
         '<button class="avatar" data-action="sheet" data-sheet="profile" aria-label="Open profile">' + data.customer.initials + "</button></header>" +
         (opts.variant === "momentum" ? momentumBody(d, state, data)
           : opts.variant === "journey" ? journeyBody(d, state, data)
-          : levelCard(d, state, data) + valueCard(state, data) + perksCard(d, data) + habitsCard(data)) +
+          : levelCard(d, state, data) + valueCard(state, data) + journeyTimeline(d, state, data, { bars: false }) + perksCard(d, data) + habitsCard(data)) +
         mortgageCard(d) + productsCard(d, state, data) +
+        (opts.variant === "journey" ? perksCard(d, data) : "") + // Journey: full perks list back, below the portfolio
         '<p class="proto-label">Prototype: Grove is a fictitious bank. All data is made up.</p>';
     }
 
