@@ -4,7 +4,7 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v0.9: prototype built and live (class exercise / hackday) |
+| Status | v1.0: prototype built and live (class exercise / hackday) |
 | Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
@@ -16,12 +16,12 @@ Items marked **[Proposed]** are suggestions waiting for a decision. See §12.
 
 ## 1. Summary
 
-Grove's app gets a **My Relationship** screen, based on hotel and travel loyalty apps. It shows customers their **level**, the **good financial habits** they've built, the **products** they hold, the **perks** they've unlocked (such as a better savings rate), and one honest number: the **net value** they've received from Grove, after anything they've paid us. For customers whose habits suggest they're ready, it also shows a discreet **mortgage readiness** card, so good habits visibly lead somewhere.
+Grove's app gets a **My Relationship** screen, based on hotel and travel loyalty apps. It shows customers their **level**, the **good money habits** they've built, the **products** they hold, the **perks** they've unlocked (such as a better savings rate), and one honest number: the **net value** they've received from Grove, after anything they've paid us. For customers whose habits suggest they're ready, it also shows a discreet **mortgage readiness** card, so good habits visibly lead somewhere.
 
 ## 2. Brand & feeling
 
 - **Feeling:** safe, secure, and helping me build my financial future.
-- **Bank name:** **Grove** (decided for now). Calm and steady, a place where things grow. Levels are shown as **Grove Level 1 / 2 / 3**.
+- **Bank name:** **Grove** (final). Calm and steady, a place where things grow. Levels are shown as **Grove Level 1 / 2 / 3**.
 - **Trust mark:** Grove is presented as an **FSCS-protected** bank. See §10 for where the badge appears.
 - **Visual direction:** dark mode, fresh, cool and modern. Near-black background, cool mint/teal accent for growth, soft glass cards, rounded corners, large numbers.
 
@@ -49,7 +49,7 @@ In the code these live in [`styles.css`](styles.css) as CSS variables (`--bg`, `
 
 **Customers should come away:**
 1. Reassured that they're getting real value from Grove.
-2. Able to see progress on good financial habits, saving above all.
+2. Able to see progress on good money habits, saving above all.
 3. More confident about money.
 4. Recognised for tenure and loyalty.
 
@@ -84,7 +84,7 @@ In the code these live in [`styles.css`](styles.css) as CSS variables (`--bg`, `
 ## 5. Levels & value model
 
 ### 5.1 The five pillars (in place of hotel nights)
-Levels are earned through **healthy financial habits and relationship depth**. Each pillar is either met or not met.
+Levels are earned through **good money habits and relationship depth**. Each pillar is either met or not met.
 
 | # | Pillar | Met when | Annthea |
 |---|---|---|---|
@@ -171,9 +171,9 @@ Annthea meets all six.
 
 **What we can and can't say (UK):** Grove can't tell Annthea she "qualifies" or is "approved" without an affordability check and a credit search. So the card says she **may be ready**, and the next step is an **Agreement in Principle** (AIP) using a soft credit search, which doesn't affect her credit score. In the prototype the AIP button shows a short "not part of this prototype" message.
 
-**The card** (sits below the financial habits tracker, so value and habits always come first):
+**The card** (sits below the good money habits tracker, so value and habits always come first):
 - Same card style as the rest of the screen, small house icon, no bright accent fill, no badge, no pop-up, no countdown.
-- Copy: **"Your financial habits could put a home within reach."** Supporting line: "Regular salary, a deposit that's 75% saved and every payment on time." Text link: **"See what you could borrow ›"**
+- Copy: **"Your good money habits could put a home within reach."** Supporting line: "Regular salary, a deposit that's 75% saved and every payment on time." Text link: **"See what you could borrow ›"**
 - "Not now" hides it for 90 days. Customers can turn off mortgage suggestions in settings.
 
 **The sheet** (opens on tap):
@@ -198,7 +198,7 @@ M = Must, S = Should, C = Could.
 | F-05 | Perks unlocked (rate boost, overseas fees) and locked Level 3 perks | Member benefits | M |
 | F-06 | My products: tiles for current account, saver, Lifetime ISA and card, with a "Products pillar met" label and the FSCS badge | Points / wallet | M |
 | F-07 | Profile sheet: "Customer since 2023 · 3 years", masked customer number, sort code and account number | Profile sheet | M |
-| F-08 | Financial habits tracker: savings streak, emergency fund %, home deposit %, cards paid on time | *New* | **M** |
+| F-08 | Good money habits tracker: savings streak, emergency fund %, home deposit %, cards paid on time | *New* | **M** |
 | F-09 | Lifetime status ladder with two progress bars per level | Lifetime Status | S |
 | F-10 | Milestones: 3-year anniversary, level-up celebration | *New* | S |
 | F-11 | Activity feed: perks earned, level progress events | Account activity | C |
@@ -215,8 +215,8 @@ M = Must, S = Should, C = Could.
 - **F-05:** Given Annthea is Level 2, unlocked perks show with a tick. Locked perks show a lock icon, the locked colour and the label "Unlocks at Level 3".
 - **F-06:** Given Annthea holds 4 products, each tile shows its masked balance and the section shows "Products pillar met: 4 products (3 needed)". The FSCS badge sits under the savings tiles (saver and Lifetime ISA).
 - **F-07:** The customer number (•••• 5931), sort code and account number are masked by default and revealed by a tap. Tenure shows as "Customer since 2023 · 3 years".
-- **F-08:** Given Annthea's data, the "Your financial habits" card shows "Savings streak: 14 months in a row" (with a 14-block streak), "Emergency fund £4,200 of £6,000 · 70%", "Home deposit £18,750 of £25,000 · 75%" and "Card paid in full: 12 of 12 months".
-- **F-15:** As Annthea, I want to know if buying a home is realistic. Given Annthea meets all six readiness signals in §5.7, a single low-key card appears below the financial habits tracker with the copy in §5.7. It never appears above the level, value or perks cards, and never as a pop-up. Tapping "See what you could borrow" opens the sheet showing £247,500 indicative borrowing, the 75% deposit progress bar, the Level 3 fee perk and the repossession risk warning. The words "qualify", "approved" and "pre-approved" never appear. "Not now" hides the card. Given a customer who misses any signal, the card doesn't appear.
+- **F-08:** Given Annthea's data, the "Your good money habits" card shows "Savings streak: 14 months in a row" (with a 14-block streak), "Emergency fund £4,200 of £6,000 · 70%", "Home deposit £18,750 of £25,000 · 75%" and "Card paid in full: 12 of 12 months".
+- **F-15:** As Annthea, I want to know if buying a home is realistic. Given Annthea meets all six readiness signals in §5.7, a single low-key card appears below the good money habits tracker with the copy in §5.7. It never appears above the level, value or perks cards, and never as a pop-up. Tapping "See what you could borrow" opens the sheet showing £247,500 indicative borrowing, the 75% deposit progress bar, the Level 3 fee perk and the repossession risk warning. The words "qualify", "approved" and "pre-approved" never appear. "Not now" hides the card. Given a customer who misses any signal, the card doesn't appear.
 - **F-16:** As someone at the hackathon, I want to try it myself after the demo. Given the explore link, the page shows the explainer and the phone prototype. Moving the balance slider to £5,000 or more changes Annthea to Level 3 within the phone: the ring shows 5 of 5 (100%), Level 3 perks unlock and the mortgage sheet shows the fee waived. Reset restores Annthea's data. On a screen narrower than 600px, the phone frame is hidden and the prototype fills the width.
 - **F-14:** The Grow tab is selected while on My Relationship. Other tabs show a short "Not part of this prototype" message. Me opens the profile.
 
@@ -225,7 +225,7 @@ M = Must, S = Should, C = Could.
 2. Level card with progress ring and next step (F-02, F-03)
 3. Net value card (F-04)
 4. Perks: unlocked, then locked (F-05)
-5. Financial habits tracker (F-08)
+5. Good money habits tracker (F-08)
 6. Mortgage readiness card (F-15)
 7. My products with FSCS badge (F-06)
 8. Prototype label
@@ -256,7 +256,7 @@ M = Must, S = Should, C = Could.
 | **Explore page** (`explore.html`) | Shared afterwards | A short explainer next to the same phone prototype, plus a few simple "try it" controls so people get the feel without a walkthrough. |
 
 **Explore page contents** (F-16):
-1. **One-line pitch and the problem:** "Your bank knows your good financial habits. It should show you what they're worth."
+1. **One-line pitch and the problem:** "Your bank knows your good money habits. It should show you what they're worth."
 2. **Try it** (controls that update the phone live, placed high so people find them):
    - A **balance slider** (£4,000 to £6,000). Move it past £5,000 and Annthea levels up to Level 3: the ring fills to 100%, Level 3 perks unlock, the mortgage sheet shows the product fee waived.
    - **Pillar toggles** (P1 to P4) to see how the level changes, including the 6-month grace message when dropping below a level. P5 (balance) is shown but set by the slider.
@@ -275,8 +275,8 @@ M = Must, S = Should, C = Could.
 1. Open the app → **Grow** tab → My Relationship: Grove Level 2, ring at 80% (4 of 5), **£344 net value**.
 2. Tap the value → breakdown and method note.
 3. Tap perks → see the +0.50% AER boost and the locked Level 3 perks.
-4. Scroll to financial habits → 14-month savings streak, emergency fund at 70%, home deposit at 75%.
-5. Just below → the mortgage card: "Your financial habits could put a home within reach." Tap → around £247,500 indicative, deposit 75% saved (on track for March 2028), and "no product fee at Level 3, you're £300 away".
+4. Scroll to good money habits → 14-month savings streak, emergency fund at 70%, home deposit at 75%.
+5. Just below → the mortgage card: "Your good money habits could put a home within reach." Tap → around £247,500 indicative, deposit 75% saved (on track for March 2028), and "no product fee at Level 3, you're £300 away".
 6. Open profile → "Customer since 2023 · 3 years" → lifetime ladder *(Should, F-09)*.
 7. (Optional) Trigger the 3-year anniversary celebration *(Should, F-10)*: tap "Customer since 2023 · 3 years" in the profile, or press `A`.
 
@@ -304,8 +304,8 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Lifetime ISA:** the tile and sheet say, in plain words, that withdrawing for anything other than a first home (up to £450,000) or retirement from 60 costs a 25% government charge.
 - **Fair treatment:** requirements, downgrade rules and the grace period are fully disclosed, in line with the spirit of the FCA's Consumer Duty and its "fair, clear and not misleading" rule for financial promotions.
 
-## 11. Decisions made (v0.9)
-- [x] Bank name: **Grove**, for now (§2)
+## 11. Decisions made (v1.0)
+- [x] Bank name: **Grove**, final (§2)
 - [x] Region: **UK** (£, AER, current account, FSCS)
 - [x] Levels: 5 pillars, tenure is just one pillar, ring shows 4 of 5 for Annthea (§5)
 - [x] Annthea's missing pillar: balance, £5,000 average (§4)
@@ -321,8 +321,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] Build approach: plain HTML/CSS/JS, one shared prototype for both pages (§9)
 - [x] Hosting: GitHub Pages from the `prototype` branch (§9)
 - [x] Full colour palette, including the supporting colours added during the build (§2)
-- [x] Habits section labelled **"Your financial habits"** in the app (F-08)
+- [x] Habits section labelled **"Your good money habits"** in the app (F-08), replacing "Your financial habits"
 
 ## 12. Open decisions
 - [ ] Merge the `prototype` branch into `main` (optional; the live links don't need it)
-- [ ] Final name check for Grove (the "for now" name)

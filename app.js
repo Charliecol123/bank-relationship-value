@@ -160,7 +160,7 @@
   function habitsCard(data) {
     const h = data.habits;
     const streak = Array.from({ length: h.streakMonths }, () => "<span></span>").join("");
-    return '<div class="section-title"><h2>Your financial habits</h2></div><div class="card">' +
+    return '<div class="section-title"><h2>Your good money habits</h2></div><div class="card">' +
       '<div class="habit"><div class="habit-row"><span class="h">Savings streak</span><span class="v">' + h.streakMonths + " months in a row</span></div>" +
       '<div class="streak" role="img" aria-label="Saved every month for ' + h.streakMonths + ' months">' + streak + "</div></div>" +
       '<div class="habit"><div class="habit-row"><span class="h">Emergency fund</span><span class="v num">' + gbp(h.emergency.saved) + " of " + gbp(h.emergency.goal) + " · " + pct(h.emergency.saved, h.emergency.goal) + "%</span></div>" +
@@ -181,7 +181,7 @@
   function mortgageCard(d) {
     if (!d.showMortgage) return "";
     return '<div class="card mortgage-card"><div class="ic">' + icon("house", 20) + "</div><div>" +
-      "<h3>Your financial habits could put a home within reach.</h3>" +
+      "<h3>Your good money habits could put a home within reach.</h3>" +
       "<p>Regular salary, a deposit that's 75% saved and every payment on time.</p>" +
       '<div class="mortgage-actions"><button class="link" data-action="sheet" data-sheet="mortgage">See what you could borrow ›</button>' +
       '<button class="not-now" data-action="dismiss-mortgage">Not now</button></div>' +
