@@ -104,7 +104,14 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .chev { color: var(--muted); }
 
 /* Level card */
-.level-card { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; position: relative; overflow: hidden; }
+.level-card { position: relative; overflow: hidden; }
+.level-main { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; position: relative; }
+.level-action {
+  position: relative; display: flex; width: 100%; justify-content: space-between; align-items: center; margin-top: 14px;
+  padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(94,230,176,.35);
+  color: var(--accent); font-size: 15px; font-weight: 600; transition: transform .12s ease;
+}
+.level-action:active { transform: scale(0.985); }
 .level-card::before {
   content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
   background: radial-gradient(circle, rgba(94,230,176,0.18), transparent 70%); pointer-events: none;
@@ -120,7 +127,7 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .ring .big { font-size: 30px; font-weight: 700; line-height: 1; }
 .ring .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .grace {
-  grid-column: 1 / -1; margin-top: 6px; padding: 10px 12px; border-radius: 14px;
+  position: relative; margin-top: 12px; padding: 10px 12px; border-radius: 14px;
   background: rgba(245,196,107,.1); border: 1px solid rgba(245,196,107,.3); color: #F8DDA6; font-size: 13px; line-height: 1.4;
 }
 
@@ -132,10 +139,12 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .seg-ctrl button[aria-pressed="true"] { background: var(--card-2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .value-amount { font-size: 54px; font-weight: 700; line-height: 1; margin: 10px 0 6px; letter-spacing: -0.035em; }
 .value-amount .cur { font-size: 32px; vertical-align: 14px; margin-right: 2px; color: var(--accent); }
-.value-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 14px 0 10px; }
-.value-bar span { display: block; height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
-.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.value-bar { display: flex; height: 8px; gap: 3px; margin: 14px 0 12px; }
+.value-bar span { display: block; height: 100%; border-radius: 3px; min-width: 6px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.legend li .num { color: var(--text); font-weight: 600; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; }
 
 /* Perks */
 .perk { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
@@ -236,6 +245,18 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .btn.secondary { background: rgba(255,255,255,0.07); color: var(--text); }
 .big-figure { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0; }
 .callout { border-radius: 16px; padding: 14px; background: rgba(124,196,255,0.08); border: 1px solid rgba(124,196,255,0.25); font-size: 14px; line-height: 1.45; margin: 14px 0; }
+.topup-opts { display: grid; gap: 8px; margin: 8px 0 4px; }
+.topup-opt {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1.5px solid transparent;
+}
+.topup-opt > span:first-child { display: grid; gap: 2px; }
+.topup-opt .amt { font-size: 20px; font-weight: 700; }
+.topup-opt .when { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.35; }
+.topup-opt .when b { color: var(--text); font-weight: 600; }
+.topup-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.topup-opt .amt { display: flex; align-items: center; gap: 6px; }
+.topup-opt .amt svg { color: var(--accent); }
 .callout.unlocked { background: var(--accent-soft); border-color: rgba(94,230,176,.35); }
 .risk { font-size: 13px; font-weight: 600; line-height: 1.45; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); margin-top: 16px; }
 .id-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }

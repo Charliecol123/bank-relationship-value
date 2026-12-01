@@ -4,7 +4,7 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | v1.0: prototype built and live, tagged `v1.0` (class exercise / hackday) |
+| Status | v1.1: UX improvements on branch `v1.1-ux-improvements` (Level card action, tidier value card, "My portfolio" section name). v1.0 is live, tagged `v1.0` |
 | Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
@@ -116,6 +116,7 @@ Instead, the mortgage appears in two ways: a **Level 3 perk** (product fee waive
 - **Moving up:** pillars are checked on the 1st of each month. If a customer qualifies for a higher level, it applies from that date.
 - **Moving down:** only at the **annual review** on the customer's joining anniversary (Annthea: 14 March). If they no longer qualify, they get a **6-month grace period** with their current level and perks, and an in-app warning showing what to fix.
 - **Progress ring:** updates monthly with the pillar check. Balances shown inside it update daily.
+- **Closing the balance gap (v1.1):** when the balance pillar is the one left, the level card shows a **"Close the £300 gap ›"** button. It opens a **"Reach Level 3"** sheet that explains the pillar is a 3-month average, then offers three amounts to pay in from another bank, each with the date the customer would move up. Because the average is rolling and checked on the 1st, £X paid in now (and kept) adds X/3 per check: for Annthea, **£300 → 1 March 2027**, **£450 → 1 February 2027**, **£900 → 1 January 2027**. The sheet says plainly that moving money between Grove accounts doesn't change the average and the Lifetime ISA isn't counted, so it never suggests a move that wouldn't help. "Pay in" shows a "not part of this prototype" message; "See what Level 3 unlocks" opens All perks.
 
 ### 5.4 Lifetime status
 Customers need **both** requirements. Lifetime status is permanent, so it should reward sustained level, not just time as a customer.
@@ -196,7 +197,7 @@ M = Must, S = Should, C = Could.
 | F-03 | Progress ring: "4 of 5 pillars toward Level 3" plus next step | Arc gauge | M |
 | F-04 | **Net value card** (£344 with breakdown) | *New, bank-only* | M |
 | F-05 | Perks unlocked (rate boost, overseas fees) and locked Level 3 perks | Member benefits | M |
-| F-06 | My products: tiles for current account, saver, Lifetime ISA and card, with a "Products pillar met" label and the FSCS badge | Points / wallet | M |
+| F-06 | My portfolio (renamed from "My products" in v1.1): tiles for current account, saver, Lifetime ISA and card, with a "Products pillar met" label and the FSCS badge | Points / wallet | M |
 | F-07 | Profile sheet: "Customer since 2023 · 3 years", masked customer number, sort code and account number | Profile sheet | M |
 | F-08 | Good money habits tracker: savings streak, emergency fund %, home deposit %, cards paid on time | *New* | **M** |
 | F-09 | Lifetime status ladder with two progress bars per level | Lifetime Status | S |
@@ -210,8 +211,8 @@ M = Must, S = Should, C = Could.
 
 **User stories and acceptance criteria (Must features):**
 - **F-02:** As Annthea, I want to see my level at a glance. Given Annthea is Level 2, the card shows "Grove · Level 2" and tapping it opens the levels and pillars explanation.
-- **F-03:** As Annthea, I want to know what I'm close to unlocking. Given Annthea meets 4 of 5 pillars, the ring shows 80% and "1 more to Level 3: keep a £5,000 average balance. You're at £4,700." Each pillar is listed as met or not met, with an icon and text as well as colour. Screen readers announce "4 of 5 pillars met. 1 more to Level 3."
-- **F-04:** As Annthea, I want proof that Grove is worth it. Given Annthea's figures in §5.6, the card shows £344 lifetime and £113 this year. The lines add up to the total exactly. Tapping it opens the breakdown and the method note from §5.6.
+- **F-03:** As Annthea, I want to know what I'm close to unlocking. Given Annthea meets 4 of 5 pillars, the ring shows 80% and "1 more to Level 3: reach a £5,000 average balance. You're at £4,700.", with a "Close the £300 gap ›" button below (§5.3) Each pillar is listed as met or not met, with an icon and text as well as colour. Screen readers announce "4 of 5 pillars met. 1 more to Level 3."
+- **F-04:** As Annthea, I want proof that Grove is worth it. Given Annthea's figures in §5.6, the card (eyebrow "Your Grove value") shows £344 lifetime and £113 this year. The legend lists one line per item with the amount right-aligned, so it doesn't reflow when switching period, and the bar segments are separated by gaps. The lines add up to the total exactly. Tapping it opens the breakdown and the method note from §5.6.
 - **F-05:** Given Annthea is Level 2, unlocked perks show with a tick. Locked perks show a lock icon, the locked colour and the label "Unlocks at Level 3".
 - **F-06:** Given Annthea holds 4 products, each tile shows its masked balance and the section shows "Products pillar met: 4 products (3 needed)". The FSCS badge sits under the savings tiles (saver and Lifetime ISA).
 - **F-07:** The customer number (•••• 5931), sort code and account number are masked by default and revealed by a tap. Tenure shows as "Customer since 2023 · 3 years".
@@ -227,7 +228,7 @@ M = Must, S = Should, C = Could.
 4. Perks: unlocked, then locked (F-05)
 5. Good money habits tracker (F-08)
 6. Mortgage readiness card (F-15)
-7. My products with FSCS badge (F-06)
+7. My portfolio with FSCS badge (F-06)
 8. Prototype label
 9. Bottom nav, fixed (F-14)
 
@@ -296,7 +297,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 
 ## 10. Trust & compliance (UK)
 - **Mock data only.** Every screen shows a small "Prototype: Grove is a fictitious bank" label.
-- **FSCS:** the FSCS protection badge appears under the saver tile in My products (F-06) and in the profile sheet's legal section (F-07), with the line "Eligible deposits protected up to £120,000 per person by the FSCS." Because Grove is fictitious, the prototype uses a **placeholder badge** in FSCS style rather than the official FSCS artwork, especially if hosted publicly on GitHub Pages. A real bank would use the official badge from FSCS's member resources.
+- **FSCS:** the FSCS protection badge appears under the saver tile in My portfolio (F-06) and in the profile sheet's legal section (F-07), with the line "Eligible deposits protected up to £120,000 per person by the FSCS." Because Grove is fictitious, the prototype uses a **placeholder badge** in FSCS style rather than the official FSCS artwork, especially if hosted publicly on GitHub Pages. A real bank would use the official badge from FSCS's member resources.
 - **Rates:** shown as **AER**, labelled "illustrative", with the base rate and the boost shown separately.
 - **Net value:** carries a disclaimer explaining the method (§5.6) and that figures are illustrative.
 - **Privacy:** balances, customer number, sort code and account number are masked by default.
@@ -304,7 +305,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Lifetime ISA:** the tile and sheet say, in plain words, that withdrawing for anything other than a first home (up to £450,000) or retirement from 60 costs a 25% government charge.
 - **Fair treatment:** requirements, downgrade rules and the grace period are fully disclosed, in line with the spirit of the FCA's Consumer Duty and its "fair, clear and not misleading" rule for financial promotions.
 
-## 11. Decisions made (v1.0)
+## 11. Decisions made (v1.1)
 - [x] Bank name: **Grove**, final (§2)
 - [x] Region: **UK** (£, AER, current account, FSCS)
 - [x] Levels: 5 pillars, tenure is just one pillar, ring shows 4 of 5 for Annthea (§5)
@@ -322,6 +323,9 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] Hosting: GitHub Pages from the `main` branch (§9). `prototype` was merged into `main` and tagged **v1.0**
 - [x] Full colour palette, including the supporting colours added during the build (§2)
 - [x] Habits section labelled **"Your good money habits"** in the app (F-08), replacing "Your financial habits"
+- [x] v1.1: level card gets a "Close the £300 gap" action and "Reach Level 3" sheet; the next step says "reach" (not "keep") a £5,000 average balance (§5.3, F-03)
+- [x] v1.1: products section renamed **"My portfolio"** (was "My products"). The pillar label stays "Products pillar met", because the pillar itself is still called Products (F-06)
+- [x] v1.1: net value card eyebrow shortened to "Your Grove value", legend one item per line with amounts right-aligned (F-04)
 
 ## 12. Open decisions
 None. All decisions for v1.0 are made.

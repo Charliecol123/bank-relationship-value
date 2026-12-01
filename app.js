@@ -57,7 +57,8 @@
       mortgageOff: false,
       period: "lifetime",
       showBalances: false,
-      showIds: false
+      showIds: false,
+      topUp: null
     };
   }
 
@@ -76,7 +77,7 @@
   }
 
   function pillarHint(id, state, data) {
-    if (id === "P5") return "keep a " + gbp(data.balanceThreshold) + " average balance. You're at " + gbp(state.balance);
+    if (id === "P5") return "reach a " + gbp(data.balanceThreshold) + " average balance. You're at " + gbp(state.balance);
     return data.pillars.find((p) => p.id === id).hint;
   }
 
@@ -106,14 +107,17 @@
         " and its perks until " + data.customer.graceUntil + " (6 months after your " + data.customer.reviewLabel + " review). To keep it: " +
         pillarHint(d.missing[0], state, data) + ".</div>";
     }
-    return '<button class="card card-tap level-card" data-action="sheet" data-sheet="levels" aria-label="Your level: Grove Level ' + d.level + ". " + label + ' Open levels and pillars.">' +
+    const action = d.missing[0] === "P5" && d.gap > 0
+      ? '<button class="level-action" data-action="sheet" data-sheet="topup"><span>Close the ' + gbp(d.gap) + ' gap</span>' + icon("chevron", 18) + "</button>"
+      : "";
+    return '<div class="card level-card"><button class="card-tap level-main" data-action="sheet" data-sheet="levels" aria-label="Your level: Grove Level ' + d.level + ". " + label + ' Open levels and pillars.">' +
       '<div><p class="eyebrow">Your level</p>' +
       '<p class="level-name"><span class="grove">Grove</span> · Level ' + d.level + ' <span class="chev">' + icon("chevron", 18) + "</span></p>" +
       '<p class="muted small" style="margin:0">Customer since ' + data.customer.joinedYear + " · " + data.customer.tenureYears + " years</p>" +
       '<p class="next-step">' + nextStep(d, state, data) + "</p></div>" +
       '<div class="ring" role="img" aria-label="' + label + '">' + ringSVG(d.count) +
       '<div class="center"><div class="big num">' + d.count + '<span style="font-size:18px;color:var(--muted)">/5</span></div><div class="lbl">pillars</div></div></div>' +
-      grace + "</button>";
+      "</button>" + action + grace + "</div>";
   }
 
   const VALUE_COLOURS = ["var(--accent)", "var(--secondary)", "#B59CFF", "#F5C46B"];
@@ -122,9 +126,9 @@
     const pos = v.lines.filter((l) => !l.negative && l.amount > 0);
     const sum = pos.reduce((a, l) => a + l.amount, 0) || 1;
     const bar = pos.map((l, i) => '<span style="width:' + (l.amount / sum) * 100 + "%;background:" + VALUE_COLOURS[i] + '"></span>').join("");
-    const legend = pos.map((l, i) => '<span><i style="background:' + VALUE_COLOURS[i] + '"></i>' + l.label.replace(" (+0.50% AER)", "") + " " + gbp(l.amount) + "</span>").join("");
+    const legend = pos.map((l, i) => '<li><span><i style="background:' + VALUE_COLOURS[i] + '"></i>' + l.label.replace(" (+0.50% AER)", "") + '</span><span class="num">' + gbp(l.amount) + "</span></li>").join("");
     return '<div class="card value-card">' +
-      '<div class="value-top"><p class="eyebrow" style="margin:0;max-width:170px">What Grove has saved and earned you</p>' +
+      '<div class="value-top"><p class="eyebrow" style="margin:0">Your Grove value</p>' +
       '<div class="seg-ctrl" role="group" aria-label="Period">' +
       '<button data-action="period" data-period="lifetime" aria-pressed="' + (state.period === "lifetime") + '">Lifetime</button>' +
       '<button data-action="period" data-period="year" aria-pressed="' + (state.period === "year") + '">This year</button></div></div>' +
@@ -132,7 +136,7 @@
       '<div class="value-amount num"><span class="cur">£</span>' + v.total.toLocaleString("en-GB") + "</div>" +
       '<div class="muted small">Net value ' + v.label + ", after anything you've paid us</div>" +
       '<div class="value-bar" aria-hidden="true">' + bar + "</div>" +
-      '<div class="legend" aria-hidden="true">' + legend + "</div>" +
+      '<ul class="legend" aria-hidden="true">' + legend + "</ul>" +
       '<div class="link" style="margin-top:12px">See breakdown and how it\'s worked out ›</div></button></div>';
   }
 
@@ -198,7 +202,7 @@
     const chip = d.met.P3
       ? '<span class="pillar-chip">' + icon("check", 14) + "Products pillar met: 4 products (3 needed)</span>"
       : '<span class="pillar-chip off">Products pillar not met (simulated)</span>';
-    return '<div class="section-title"><h2>My products</h2><button class="reveal-btn" data-action="toggle-balances" aria-pressed="' + state.showBalances + '">' +
+    return '<div class="section-title"><h2>My portfolio</h2><button class="reveal-btn" data-action="toggle-balances" aria-pressed="' + state.showBalances + '">' +
       icon(state.showBalances ? "eyeOff" : "eye", 16) + (state.showBalances ? "Hide" : "Show") + " balances</button></div>" +
       '<div style="margin:0 0 10px">' + chip + "</div>" +
       '<div class="products">' + tiles + "</div>" +
@@ -265,6 +269,36 @@
       '<button class="btn secondary" data-action="sheet" data-sheet="lisa">View your Lifetime ISA</button>' +
       '<div class="risk">Your home may be repossessed if you do not keep up repayments on your mortgage.</div>' +
       '<p class="small muted">Suggested because of your regular salary, savings and payment history. This isn\'t a lending decision. You can turn off mortgage suggestions in your profile.</p>' };
+  }
+
+  // Options for closing the balance gap. The pillar is a rolling 3-month average checked on the 1st,
+  // so £X paid in now (and kept) adds X/3 to the average per monthly check.
+  function topUpOptions(gap, data) {
+    const up10 = (n) => Math.ceil(n / 10) * 10;
+    return [up10(gap), up10(gap * 1.5), up10(gap * 3)].map((amount) => {
+      const months = Math.min(3, Math.ceil((3 * gap) / amount));
+      return { amount, months, date: data.balanceChecks[months - 1] };
+    });
+  }
+
+  function sheetTopup(d, state, data) {
+    if (d.gap <= 0) return { title: "Reach Level 3", body: '<p class="muted" style="margin-top:0">Your average balance is ' + gbp(state.balance) + ", so you've met the Balance pillar. Nice work.</p>" };
+    const opts = topUpOptions(d.gap, data);
+    const sel = opts.find((o) => o.amount === state.topUp) || opts[0];
+    const others = d.missing.length > 1;
+    const choices = opts.map((o) =>
+      '<button class="topup-opt" data-action="topup-amount" data-amount="' + o.amount + '" aria-pressed="' + (o === sel) + '">' +
+      '<span><span class="amt num">' + (o === sel ? icon("check", 18) : "") + gbp(o.amount) + '</span><span class="muted small">' + (o.months === 3 ? "Keep it for 3 months" : o.months === 1 ? "Fastest" : "Keep it for " + o.months + " months") + "</span></span>" +
+      '<span class="when">Level 3 from<br><b>' + o.date + "</b></span></button>").join("");
+    return { title: "Reach Level 3", body:
+      '<p class="muted" style="margin-top:0">Your Balance pillar is the average of your current account and easy-access saver over the last 3 months. You\'re at <b style="color:var(--text)">' + gbp(state.balance) + "</b>, so you need an extra <b style=\"color:var(--text)\">" + gbp(d.gap) + "</b> on average.</p>" +
+      '<p class="eyebrow" style="margin-top:16px">Pay in from another bank</p>' +
+      '<div class="topup-opts" role="group" aria-label="Amount to pay in">' + choices + "</div>" +
+      '<div class="callout unlocked">Pay ' + gbp(sel.amount) + " into your easy-access saver and keep it there. We check on the 1st of each month, so " +
+      (others ? "this pillar would be met" : "you'd move up to Level 3") + " on <b>" + sel.date + "</b>." + "</div>" +
+      '<button class="btn" data-action="toast" data-msg="Paying in isn\'t part of this prototype">Pay in ' + gbp(sel.amount) + "</button>" +
+      '<button class="btn secondary" data-action="sheet" data-sheet="perks">See what Level 3 unlocks</button>' +
+      '<div class="method" style="margin-top:16px">Moving money between your Grove accounts doesn\'t change this average, and your Lifetime ISA isn\'t counted. Dates assume your other balances stay about the same.</div>' };
   }
 
   function sheetLisa(state, data) {
@@ -335,7 +369,7 @@
     function renderSheet(d) {
       if (!sheet) return;
       const s = sheet === "levels" ? sheetLevels(d, state, data) : sheet === "value" ? sheetValue(state, data) : sheet === "perks" ? sheetPerks(d, data) :
-        sheet === "mortgage" ? sheetMortgage(d, state, data) : sheet === "lisa" ? sheetLisa(state, data) : sheetProfile(d, state, data);
+        sheet === "mortgage" ? sheetMortgage(d, state, data) : sheet === "topup" ? sheetTopup(d, state, data) : sheet === "lisa" ? sheetLisa(state, data) : sheetProfile(d, state, data);
       sheetTitle.textContent = s.title;
       sheetBody.innerHTML = s.body;
     }
@@ -406,6 +440,12 @@
         render();
       }
       else if (a === "toast") toast(el.dataset.msg);
+      else if (a === "topup-amount") {
+        state.topUp = Number(el.dataset.amount);
+        render();
+        const again = sheetBody.querySelector('[data-amount="' + el.dataset.amount + '"]');
+        if (again) again.focus({ preventScroll: true });
+      }
       else if (a === "product") { if (el.dataset.id === "lisa") openSheet("lisa", el); else toast("Account details aren't part of this prototype"); }
       else if (a === "tab") { const t = el.dataset.tab; if (t === "me") openSheet("profile", el); else if (t !== "grow") toast("Not part of this prototype"); }
       else if (a === "celebrate") celebrate(el.dataset.kind);

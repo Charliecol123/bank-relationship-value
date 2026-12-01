@@ -19,6 +19,7 @@ window.GROVE_DATA = {
   heldLevel: 2,
   balanceThreshold: 5000,
   balance3mAvg: 4700,
+  balanceChecks: ["1 January 2027", "1 February 2027", "1 March 2027"], // next three monthly pillar checks
 
   pillars: [
     { id: "P1", name: "Income in", rule: "Salary or £500+ paid in, in each of the last 3 months", status: "Salary paid in every month", hint: "get your salary or £500+ paid in each month" },
