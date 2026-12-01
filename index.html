@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grove · My Relationship (demo)</title>
+  <meta name="description" content="Hackday prototype: a fictitious bank's relationship value screen.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="demo-page">
+  <h1 class="sr-only">Grove My Relationship prototype, live demo</h1>
+  <div class="demo-stage" id="stage"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const stage = document.getElementById("stage");
+    const app = Grove.mount(stage, window.GROVE_DATA);
+
+    // Fit the phone to the window (and scale up on big screens for the room).
+    function fit() {
+      const s = Math.min((window.innerHeight - 32) / 872, (window.innerWidth - 32) / 418);
+      stage.style.transform = "scale(" + Math.max(0.4, s).toFixed(3) + ")";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+
+    // Presenter shortcuts (not shown on screen): R = reset, A = anniversary celebration.
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "r" || e.key === "R") app.reset();
+      if (e.key === "a" || e.key === "A") app.celebrate("anniversary");
+    });
+  </script>
+</body>
+</html>

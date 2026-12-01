@@ -1,0 +1,442 @@
+/* Grove prototype: the phone app, shared by the demo and explore pages.
+   Usage: const app = Grove.mount(element, window.GROVE_DATA, { frame: true });
+   All data is fictitious. */
+(function () {
+  "use strict";
+
+  // ---------- Icons (24×24, stroke) ----------
+  const P = {
+    chevron: '<path d="M9 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    house: '<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    cash: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    pulse: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    home: '<path d="M3.5 11L12 4l8.5 7V20h-5.5v-6h-6v6H3.5z"/>',
+    payments: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+    accounts: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2M3 9.5h18"/>',
+    grow: '<path d="M12 20v-8"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 14c0-3.5-2.5-6-7-6 0 4.5 2.5 6.5 7 6z"/>',
+    me: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.3 3.2-3.5 5.5-3.5s4.2 1.2 5.5 3.5"/>',
+    reset: '<path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.8-8.3L4 10"/>'
+  };
+  function icon(name, size) {
+    size = size || 20;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || "") + "</svg>";
+  }
+  const STATUS_ICONS =
+    '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>' +
+    '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0z M3.2 6.2a7.2 7.2 0 0 1 9.6 0l-1.3 1.6a5.2 5.2 0 0 0-7 0z M0.6 3.1a11 11 0 0 1 14.8 0l-1.3 1.6a9 9 0 0 0-12.2 0z" fill="#fff"/></svg>' +
+    '<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="rgba(255,255,255,.45)"/><rect x="2" y="2" width="18" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="rgba(255,255,255,.45)"/></svg>';
+
+  const gbp = (n) => "£" + Math.abs(Math.round(n)).toLocaleString("en-GB");
+  const pct = (a, b) => Math.max(0, Math.min(100, Math.round((a / b) * 100)));
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function greeting() {
+    const h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  }
+
+  // ---------- Model ----------
+  function initialState(data) {
+    return {
+      balance: data.balance3mAvg,
+      pillars: { P1: true, P2: true, P3: true, P4: true },
+      buyingInterest: true,
+      mortgageDismissed: false,
+      mortgageOff: false,
+      period: "lifetime",
+      showBalances: false,
+      showIds: false
+    };
+  }
+
+  function derive(state, data) {
+    const met = Object.assign({}, state.pillars, { P5: state.balance >= data.balanceThreshold });
+    const ids = ["P1", "P2", "P3", "P4", "P5"];
+    const count = ids.filter((id) => met[id]).length;
+    const computed = count === 5 ? 3 : count >= 3 ? 2 : 1;
+    const level = Math.max(computed, data.heldLevel);
+    const grace = computed < data.heldLevel;
+    const missing = ids.filter((id) => !met[id]);
+    const gap = Math.max(0, data.balanceThreshold - state.balance);
+    const readiness = met.P1 && met.P2 && state.buyingInterest; // other signals are always true for Alison
+    const showMortgage = readiness && !state.mortgageOff && !state.mortgageDismissed;
+    return { met, count, computed, level, grace, missing, gap, readiness, showMortgage };
+  }
+
+  function pillarHint(id, state, data) {
+    if (id === "P5") return "keep a " + gbp(data.balanceThreshold) + " average balance. You're at " + gbp(state.balance);
+    return data.pillars.find((p) => p.id === id).hint;
+  }
+
+  // ---------- Pieces ----------
+  function ringSVG(count) {
+    const r = 50, C = 2 * Math.PI * r, slot = C / 5, seg = slot - 17;
+    let arcs = "";
+    for (let i = 0; i < 5; i++) {
+      const on = i < count;
+      arcs += '<circle class="seg" cx="60" cy="60" r="' + r + '" stroke="' + (on ? "var(--accent)" : "rgba(255,255,255,0.09)") +
+        '" stroke-dasharray="' + seg.toFixed(2) + " " + (C - seg).toFixed(2) + '" stroke-dashoffset="' + (-(i * slot) - 8.5).toFixed(2) + '"/>';
+    }
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' + arcs + "</svg>";
+  }
+
+  function nextStep(d, state, data) {
+    if (d.count === 5) return "<b>You're at the top level.</b> Keep all 5 pillars to stay here.";
+    const n = d.missing.length;
+    return "<b>" + n + " more to Level 3:</b> " + pillarHint(d.missing[0], state, data) + ".";
+  }
+
+  function levelCard(d, state, data) {
+    const label = d.count + " of 5 pillars met. " + (d.count === 5 ? "Level 3 reached." : d.missing.length + " more to Level 3.");
+    let grace = "";
+    if (d.grace) {
+      grace = '<div class="grace">You\'re below the Level ' + data.heldLevel + " requirements. You keep Level " + data.heldLevel +
+        " and its perks until " + data.customer.graceUntil + " (6 months after your " + data.customer.reviewLabel + " review). To keep it: " +
+        pillarHint(d.missing[0], state, data) + ".</div>";
+    }
+    return '<button class="card card-tap level-card" data-action="sheet" data-sheet="levels" aria-label="Your level: Grove Level ' + d.level + ". " + label + ' Open levels and pillars.">' +
+      '<div><p class="eyebrow">Your level</p>' +
+      '<p class="level-name"><span class="grove">Grove</span> · Level ' + d.level + ' <span class="chev">' + icon("chevron", 18) + "</span></p>" +
+      '<p class="muted small" style="margin:0">Customer since ' + data.customer.joinedYear + " · " + data.customer.tenureYears + " years</p>" +
+      '<p class="next-step">' + nextStep(d, state, data) + "</p></div>" +
+      '<div class="ring" role="img" aria-label="' + label + '">' + ringSVG(d.count) +
+      '<div class="center"><div class="big num">' + d.count + '<span style="font-size:18px;color:var(--muted)">/5</span></div><div class="lbl">pillars</div></div></div>' +
+      grace + "</button>";
+  }
+
+  const VALUE_COLOURS = ["var(--accent)", "var(--secondary)", "#B59CFF", "#F5C46B"];
+  function valueCard(state, data) {
+    const v = data.netValue[state.period];
+    const pos = v.lines.filter((l) => !l.negative && l.amount > 0);
+    const sum = pos.reduce((a, l) => a + l.amount, 0) || 1;
+    const bar = pos.map((l, i) => '<span style="width:' + (l.amount / sum) * 100 + "%;background:" + VALUE_COLOURS[i] + '"></span>').join("");
+    const legend = pos.map((l, i) => '<span><i style="background:' + VALUE_COLOURS[i] + '"></i>' + l.label.replace(" (+0.50% AER)", "") + " " + gbp(l.amount) + "</span>").join("");
+    return '<div class="card value-card">' +
+      '<div class="value-top"><p class="eyebrow" style="margin:0;max-width:170px">What Grove has saved and earned you</p>' +
+      '<div class="seg-ctrl" role="group" aria-label="Period">' +
+      '<button data-action="period" data-period="lifetime" aria-pressed="' + (state.period === "lifetime") + '">Lifetime</button>' +
+      '<button data-action="period" data-period="year" aria-pressed="' + (state.period === "year") + '">This year</button></div></div>' +
+      '<button class="card-tap" data-action="sheet" data-sheet="value" aria-label="' + gbp(v.total) + " net value " + v.label + '. See breakdown.">' +
+      '<div class="value-amount num"><span class="cur">£</span>' + v.total.toLocaleString("en-GB") + "</div>" +
+      '<div class="muted small">Net value ' + v.label + ", after anything you've paid us</div>" +
+      '<div class="value-bar" aria-hidden="true">' + bar + "</div>" +
+      '<div class="legend" aria-hidden="true">' + legend + "</div>" +
+      '<div class="link" style="margin-top:12px">See breakdown and how it\'s worked out ›</div></button></div>';
+  }
+
+  function perkRow(p, locked) {
+    return '<div class="perk' + (locked ? " locked" : "") + '"><div class="ic">' + icon(p.icon, 18) + "</div>" +
+      '<div><div class="t">' + p.title + '</div><div class="d">' + p.detail + "</div></div>" +
+      (locked ? '<span class="lock-tag">' + icon("lock", 12) + "Unlocks at<br>Level " + p.level + "</span>" : '<span class="tick" aria-label="Unlocked">' + icon("check", 18) + "</span>") +
+      "</div>";
+  }
+  function perksFor(level, data) {
+    const unlocked = data.perks.filter((p) => p.level <= level && p.level >= 2)
+      .filter((p) => !(level === 3 && p.level === 2 && p.icon === "percent")); // L3 boost replaces L2 boost
+    const locked = data.perks.filter((p) => p.level > level);
+    return { unlocked, locked };
+  }
+  function perksCard(d, data) {
+    const { unlocked, locked } = perksFor(d.level, data);
+    return '<div class="section-title"><h2>Your perks</h2><button class="link" data-action="sheet" data-sheet="perks">See all ›</button></div>' +
+      '<div class="card">' + unlocked.map((p) => perkRow(p, false)).join("") +
+      '<p class="muted small" style="margin:10px 0 0">Plus the Level 1 basics: savings goals, financial health check and spending insights.</p>' +
+      (locked.length ? '<div class="locked-block"><p class="eyebrow">Level 3 perks</p>' + locked.map((p) => perkRow(p, true)).join("") + "</div>" : "") +
+      "</div>";
+  }
+
+  function habitsCard(data) {
+    const h = data.habits;
+    const streak = Array.from({ length: h.streakMonths }, () => "<span></span>").join("");
+    return '<div class="section-title"><h2>Your habits</h2></div><div class="card">' +
+      '<div class="habit"><div class="habit-row"><span class="h">Savings streak</span><span class="v">' + h.streakMonths + " months in a row</span></div>" +
+      '<div class="streak" role="img" aria-label="Saved every month for ' + h.streakMonths + ' months">' + streak + "</div></div>" +
+      '<div class="habit"><div class="habit-row"><span class="h">Emergency fund</span><span class="v num">' + gbp(h.emergency.saved) + " of " + gbp(h.emergency.goal) + " · " + pct(h.emergency.saved, h.emergency.goal) + "%</span></div>" +
+      '<div class="bar" role="img" aria-label="Emergency fund ' + pct(h.emergency.saved, h.emergency.goal) + '% saved"><span style="width:' + pct(h.emergency.saved, h.emergency.goal) + '%"></span></div></div>' +
+      '<div class="habit"><div class="habit-row"><span class="h">Home deposit</span><span class="v num">' + gbp(h.deposit.saved) + " of " + gbp(h.deposit.goal) + " · " + pct(h.deposit.saved, h.deposit.goal) + "%</span></div>" +
+      '<div class="bar blue" role="img" aria-label="Home deposit ' + pct(h.deposit.saved, h.deposit.goal) + '% saved"><span style="width:' + pct(h.deposit.saved, h.deposit.goal) + '%"></span></div></div>' +
+      '<div class="habit"><div class="habit-row"><span class="h">Card paid in full</span><span class="v">' + h.cardPaidInFull.months + " of " + h.cardPaidInFull.of + " months ✓</span></div></div>" +
+      "</div>";
+  }
+
+  function mortgageTieIn(d, state, data) {
+    const fee = gbp(data.mortgage.fee);
+    if (d.level === 3) return { unlocked: true, text: "<b>No product fee on Grove mortgages: unlocked.</b> That saves you " + fee + "." };
+    if (d.missing.length === 1 && d.missing[0] === "P5") return { unlocked: false, text: "At Level 3 there's no product fee on Grove mortgages, a saving of " + fee + ". <b>You're " + gbp(d.gap) + " away.</b>" };
+    return { unlocked: false, text: "At Level 3 there's no product fee on Grove mortgages, a saving of " + fee + "." };
+  }
+
+  function mortgageCard(d) {
+    if (!d.showMortgage) return "";
+    return '<div class="card mortgage-card"><div class="ic">' + icon("house", 20) + "</div><div>" +
+      "<h3>Your habits could put a home within reach.</h3>" +
+      "<p>Regular salary, a deposit that's 75% saved and every payment on time.</p>" +
+      '<div class="mortgage-actions"><button class="link" data-action="sheet" data-sheet="mortgage">See what you could borrow ›</button>' +
+      '<button class="not-now" data-action="dismiss-mortgage">Not now</button></div>' +
+      '<p class="risk-small">Your home may be repossessed if you do not keep up repayments on your mortgage.</p>' +
+      "</div></div>";
+  }
+
+  function productsCard(d, state, data) {
+    const tiles = data.products.map((p) => {
+      const bal = state.showBalances ? gbp(p.balance) : "£•••";
+      return '<button class="product" data-action="product" data-id="' + p.id + '"><div class="pn">' + p.name + "</div>" +
+        '<div><div class="pb num">' + (p.credit && state.showBalances ? "−" : "") + bal + '</div><div class="ps">' + p.sub + "</div></div></button>";
+    }).join("");
+    const chip = d.met.P3
+      ? '<span class="pillar-chip">' + icon("check", 14) + "Products pillar met: 4 products (3 needed)</span>"
+      : '<span class="pillar-chip off">Products pillar not met (simulated)</span>';
+    return '<div class="section-title"><h2>My products</h2><button class="reveal-btn" data-action="toggle-balances" aria-pressed="' + state.showBalances + '">' +
+      icon(state.showBalances ? "eyeOff" : "eye", 16) + (state.showBalances ? "Hide" : "Show") + " balances</button></div>" +
+      '<div style="margin:0 0 10px">' + chip + "</div>" +
+      '<div class="products">' + tiles + "</div>" +
+      '<div class="fscs"><div class="badge" aria-hidden="true">FSCS</div><div>Your saver and Lifetime ISA are protected. Eligible deposits are protected up to £120,000 per person by the FSCS.<br><span style="opacity:.75">Placeholder badge: Grove is a fictitious bank.</span></div></div>';
+  }
+
+  function skeleton() {
+    return '<div class="skel" style="height:64px;background:none;animation:none"></div><div class="skel" style="height:170px"></div><div class="skel" style="height:210px"></div><div class="skel" style="height:260px"></div>';
+  }
+
+  // ---------- Sheets ----------
+  function sheetLevels(d, state, data) {
+    const rows = data.pillars.map((p) => {
+      const on = d.met[p.id];
+      const status = p.id === "P5" ? "You're at " + gbp(state.balance) + (on ? "" : " · " + gbp(d.gap) + " to go") : on ? p.status : "Not met (simulated)";
+      return '<div class="pillar-row"><span class="pill-icon ' + (on ? "met" : "unmet") + '" aria-label="' + (on ? "Met" : "Not met") + '">' + icon(on ? "check" : "lock", 14) + "</span>" +
+        '<div><div style="font-weight:600">' + p.name + '</div><div class="muted small">' + p.rule + '</div><div class="small" style="margin-top:3px;color:' + (on ? "var(--accent)" : "var(--text)") + '">' + status + "</div></div></div>";
+    }).join("");
+    const levels = data.levels.map((l) => '<div class="level-row' + (l.level === d.level ? " current" : "") + '"><b>Level ' + l.level + (l.level === d.level ? " · you" : "") + '</b><span class="muted">' + l.requirement + "</span></div>").join("");
+    return { title: "Levels & pillars", body:
+      '<p class="muted">Levels are earned through healthy habits and how you bank with us, not just how much you have. You\'ve met <b style="color:var(--text)">' + d.count + " of 5</b> pillars.</p>" +
+      '<div class="rows">' + rows + "</div>" +
+      '<p class="eyebrow">Levels</p><div class="level-table">' + levels + "</div>" +
+      '<div class="method" style="margin-top:16px">Pillars are checked on the 1st of each month, and you move up from that date. You only move down at your annual review (' + data.customer.reviewLabel + "), with a 6-month grace period first.</div>" };
+  }
+
+  function sheetValue(state, data) {
+    const v = data.netValue[state.period];
+    const rows = v.lines.map((l) => '<div class="row"><span>' + l.label + (l.note ? '<span class="note">' + l.note + "</span>" : "") + '</span><span class="num">' + (l.negative ? "−" : "") + gbp(l.amount) + "</span></div>").join("");
+    return { title: "Your net value", body:
+      '<p class="muted" style="margin-top:0">' + (state.period === "lifetime" ? "Since you joined in March 2023 (Level 2 since October 2023)." : "January to November 2026.") + "</p>" +
+      '<div class="rows">' + rows + '<div class="row total"><span>Net value</span><span class="amt num">' + gbp(v.total) + "</span></div></div>" +
+      '<div class="method"><b style="color:var(--text)">How it\'s worked out</b><ul>' +
+      "<li><b>Bonus interest:</b> only the extra interest from your boost (daily balance × boost ÷ 365), not the base rate.</li>" +
+      "<li><b>Fees waived:</b> our standard fees you'd otherwise have paid: 2.99% on card spending abroad, and £1.50 + 2.99% per ATM withdrawal abroad.</li>" +
+      "<li><b>Fees and interest you paid</b> are taken off, so the total is never overstated.</li>" +
+      "<li><b>Not counted:</b> base-rate interest, free everyday banking, and the government's Lifetime ISA bonus.</li></ul>" +
+      '<p style="margin:8px 0 0">Figures and rates are illustrative.</p></div>' };
+  }
+
+  function sheetPerks(d, data) {
+    const groups = [1, 2, 3].map((lvl) => {
+      const items = data.perks.filter((p) => p.level === lvl);
+      const locked = lvl > d.level;
+      return '<p class="eyebrow" style="margin-top:16px">Level ' + lvl + (locked ? " · locked" : " · unlocked") + "</p>" + items.map((p) => perkRow(p, locked)).join("");
+    }).join("");
+    return { title: "All perks", body: '<p class="muted" style="margin-top:0">Your savings rate: <b style="color:var(--text)">' + (d.level === 3 ? "4.25%" : "3.75%") + " AER</b> = 3.25% base + " + (d.level === 3 ? "1.00%" : "0.50%") + " Level " + d.level + " boost (illustrative).</p>" + groups };
+  }
+
+  function sheetMortgage(d, state, data) {
+    const h = data.habits.deposit, m = data.mortgage;
+    const tie = mortgageTieIn(d, state, data);
+    return { title: "Thinking about your first home?", body:
+      '<p class="muted" style="margin-top:0">Based on your £' + data.customer.salary.toLocaleString("en-GB") + " salary, you could borrow around</p>" +
+      '<div class="big-figure num">' + gbp(m.borrow) + "</div>" +
+      '<p class="muted small" style="margin-top:0">Indicative only (' + m.multiple + "× income). The actual amount depends on a full affordability check.</p>" +
+      '<div class="card" style="margin:16px 0 0"><div class="habit-row"><span style="font-weight:600">Your deposit</span><span class="num">' + gbp(h.saved) + " of " + gbp(h.goal) + "</span></div>" +
+      '<div class="bar blue" role="img" aria-label="Deposit ' + pct(h.saved, h.goal) + '% saved"><span style="width:' + pct(h.saved, h.goal) + '%"></span></div>' +
+      '<p class="small muted" style="margin:10px 0 0">' + pct(h.saved, h.goal) + "% saved in your Lifetime ISA. That's a " + m.depositPct + "% deposit on a " + gbp(m.home) + " home. At your current rate, you'll reach it around <b style=\"color:var(--text)\">" + h.onTrack + "</b>.</p>" +
+      '<p class="small muted" style="margin:6px 0 0">Your emergency fund stays separate.</p></div>' +
+      '<div class="callout' + (tie.unlocked ? " unlocked" : "") + '">' + tie.text + "</div>" +
+      '<button class="btn" data-action="toast" data-msg="Agreements in Principle aren\'t part of this prototype">Get an Agreement in Principle</button>' +
+      '<p class="small muted" style="text-align:center;margin:8px 0 0">About 10 minutes. Won\'t affect your credit score.</p>' +
+      '<button class="btn secondary" data-action="sheet" data-sheet="lisa">View your Lifetime ISA</button>' +
+      '<div class="risk">Your home may be repossessed if you do not keep up repayments on your mortgage.</div>' +
+      '<p class="small muted">Suggested because of your regular salary, savings and payment history. This isn\'t a lending decision. You can turn off mortgage suggestions in your profile.</p>' };
+  }
+
+  function sheetLisa(state, data) {
+    const h = data.habits.deposit;
+    return { title: "Lifetime ISA", body:
+      '<div class="big-figure num">' + gbp(h.saved) + "</div>" +
+      '<div class="rows"><div class="row"><span>You\'ve paid in</span><span class="num">' + gbp(h.paidIn) + '</span></div>' +
+      '<div class="row"><span>Government bonus (25%)</span><span class="num">' + gbp(h.bonus) + '</span></div>' +
+      '<div class="row"><span>Deposit goal</span><span class="num">' + gbp(h.goal) + "</span></div>" +
+      '<div class="row"><span>Interest rate</span><span>4.00% AER (illustrative)</span></div></div>' +
+      '<div class="method">Withdrawing for anything other than a first home (up to £450,000) or retirement from age 60 costs a 25% government charge. Eligible deposits are protected up to £120,000 by the FSCS.</div>' };
+  }
+
+  function sheetProfile(d, state, data) {
+    const c = data.customer;
+    const idRow = (label, v) => '<div class="id-row"><span class="muted">' + label + '</span><span class="num">' + (state.showIds ? v.full : v.masked) + "</span></div>";
+    const ladder = data.lifetime.map((l) => '<div class="ladder-item"><div style="font-weight:600;margin-bottom:6px">' + l.name + "</div>" +
+      [l.a, l.b].map((r) => '<div class="habit-row small"><span class="muted">' + r.label + '</span><span class="num">' + r.have + " of " + r.need + "</span></div>" +
+        '<div class="bar" role="img" aria-label="' + r.label + " " + r.have + " of " + r.need + '" style="margin:6px 0 10px"><span style="width:' + pct(r.have, r.need) + '%"></span></div>').join("") + "</div>").join("");
+    const mortgageOn = !state.mortgageOff && !state.mortgageDismissed;
+    return { title: "Profile", body:
+      '<div style="display:flex;gap:14px;align-items:center;margin:4px 0 16px"><div class="avatar">' + c.initials + '</div><div><div style="font-weight:700;font-size:18px">' + c.fullName + '</div><div class="muted small">Grove · Level ' + d.level + "</div></div></div>" +
+      '<button class="tenure-btn" data-action="celebrate" data-kind="anniversary">Customer since ' + c.joinedYear + " · " + c.tenureYears + " years ✦</button>" +
+      '<p class="muted small" style="margin:6px 0 16px">Tap to preview your anniversary on ' + c.reviewLabel + ".</p>" +
+      '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>Your details</b>' +
+      '<button class="reveal-btn" data-action="toggle-ids" aria-pressed="' + state.showIds + '">' + icon(state.showIds ? "eyeOff" : "eye", 16) + (state.showIds ? "Hide" : "Show") + "</button></div>" +
+      idRow("Customer number", c.customerNumber) + idRow("Sort code", c.sortCode) + idRow("Account number", c.accountNumber) + "</div>" +
+      '<p class="eyebrow" style="margin-top:18px">Lifetime status</p><p class="muted small" style="margin-top:0">Reach both bars to keep the level for life.</p>' +
+      '<div class="card ladder">' + ladder + "</div>" +
+      '<p class="eyebrow" style="margin-top:18px">Settings</p>' +
+      '<div class="card"><div class="id-row"><span>Mortgage suggestions</span><button class="switch" role="switch" aria-checked="' + mortgageOn + '" aria-label="Mortgage suggestions" data-action="toggle-mortgage-setting"></button></div></div>' +
+      '<div class="fscs"><div class="badge" aria-hidden="true">FSCS</div><div>Eligible deposits are protected up to £120,000 per person by the FSCS. Placeholder badge: Grove is a fictitious bank.</div></div>' };
+  }
+
+  // ---------- Mount ----------
+  function mount(root, data, opts) {
+    opts = opts || {};
+    let state = initialState(data);
+    let sheet = null, opener = null, prevLevel = null, toastTimer = null, celebratedL3 = false;
+
+    const screenHTML =
+      '<div class="screen" role="application" aria-label="Grove banking app prototype">' +
+      '<div class="statusbar" aria-hidden="true"><span>9:41</span><span class="sb-icons">' + STATUS_ICONS + "</span></div>" +
+      '<div class="island" aria-hidden="true"></div>' +
+      '<div class="topbar" aria-hidden="true">My Relationship<button class="avatar avatar-sm" data-action="sheet" data-sheet="profile" tabindex="-1">' + data.customer.initials + "</button></div>" +
+      '<div class="scroll"></div>' +
+      '<nav class="tabbar" aria-label="Main">' +
+      [["home", "Home"], ["payments", "Payments"], ["accounts", "Accounts"], ["grow", "Grow"], ["me", "Me"]].map((t) =>
+        '<button class="tab" data-action="tab" data-tab="' + t[0] + '"' + (t[0] === "grow" ? ' aria-current="page"' : "") + ">" + icon(t[0], 24) + t[1] + "</button>").join("") +
+      "</nav>" +
+      '<div class="sheet-layer" aria-hidden="true"><div class="backdrop" data-action="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grabber"></div><div class="sheet-head"><h2 id="sheet-title"></h2><button class="close-btn" data-action="close" aria-label="Close">' + icon("close", 16) + '</button></div><div class="sheet-body"></div></div></div>' +
+      '<div class="toast" role="status" aria-live="polite"></div>' +
+      '<div class="celebrate" role="dialog" aria-modal="true" aria-label="Celebration"></div>' +
+      '<div class="home-indicator" aria-hidden="true"></div></div>';
+
+    root.innerHTML = opts.frame === false ? screenHTML : '<div class="phone">' + screenHTML + "</div>";
+    const $ = (s) => root.querySelector(s);
+    const scroll = $(".scroll"), topbar = $(".topbar"), layer = $(".sheet-layer"), sheetTitle = $("#sheet-title"),
+      sheetBody = $(".sheet-body"), toastEl = $(".toast"), cele = $(".celebrate");
+
+    function content(d) {
+      return '<header class="app-header"><div><p class="hello">' + greeting() + ",</p><h1>" + data.customer.firstName + "</h1></div>" +
+        '<button class="avatar" data-action="sheet" data-sheet="profile" aria-label="Open profile">' + data.customer.initials + "</button></header>" +
+        levelCard(d, state, data) + valueCard(state, data) + perksCard(d, data) + habitsCard(data) + mortgageCard(d) + productsCard(d, state, data) +
+        '<p class="proto-label">Prototype: Grove is a fictitious bank. All data is made up.</p>';
+    }
+
+    function renderSheet(d) {
+      if (!sheet) return;
+      const s = sheet === "levels" ? sheetLevels(d, state, data) : sheet === "value" ? sheetValue(state, data) : sheet === "perks" ? sheetPerks(d, data) :
+        sheet === "mortgage" ? sheetMortgage(d, state, data) : sheet === "lisa" ? sheetLisa(state, data) : sheetProfile(d, state, data);
+      sheetTitle.textContent = s.title;
+      sheetBody.innerHTML = s.body;
+    }
+
+    function render() {
+      const d = derive(state, data);
+      const top = scroll.scrollTop;
+      scroll.innerHTML = content(d);
+      scroll.scrollTop = top;
+      renderSheet(d);
+      if (prevLevel !== null && d.level > prevLevel && d.level === 3 && !celebratedL3) { celebratedL3 = true; celebrate("levelup"); }
+      prevLevel = d.level;
+      if (opts.onChange) opts.onChange(state, d);
+    }
+
+    function openSheet(name, from) {
+      const wasOpen = !!sheet;
+      sheet = name;
+      if (!wasOpen) opener = from || document.activeElement;
+      renderSheet(derive(state, data));
+      sheetBody.scrollTop = 0;
+      layer.classList.add("open");
+      layer.setAttribute("aria-hidden", "false");
+      setTimeout(() => $(".close-btn").focus({ preventScroll: true }), 50);
+    }
+    function closeSheet() {
+      sheet = null;
+      layer.classList.remove("open");
+      layer.setAttribute("aria-hidden", "true");
+      if (opener && root.contains(opener)) opener.focus({ preventScroll: true });
+    }
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+    function celebrate(kind) {
+      const c = data.customer;
+      const content = kind === "levelup"
+        ? { medal: "3", title: "You've reached Level 3", text: "All 5 pillars met. Your saver now earns +1.00% AER, and there's no product fee on a Grove mortgage." }
+        : { medal: c.tenureYears, title: "Happy " + c.tenureYears + "-year anniversary, " + c.firstName, text: "Since March 2023, being with Grove has saved and earned you " + gbp(data.netValue.lifetime.total) + ". Thanks for growing with us." };
+      let confetti = "";
+      if (!reduceMotion()) {
+        const colours = ["#5EE6B0", "#7CC4FF", "#B59CFF", "#F5C46B", "#F2F5F4"];
+        for (let i = 0; i < 36; i++) {
+          confetti += '<span style="left:' + Math.random() * 100 + "%;background:" + colours[i % 5] + ";animation-delay:" + (Math.random() * 0.6).toFixed(2) + "s;animation-duration:" + (2 + Math.random() * 1.4).toFixed(2) + 's"></span>';
+        }
+      }
+      cele.innerHTML = '<div class="confetti">' + confetti + '</div><div class="panel"><div class="medal">' + content.medal + "</div><h2>" + content.title + "</h2><p>" + content.text + '</p><button class="btn" data-action="celebrate-close">Thanks</button></div>';
+      cele.classList.add("show");
+      setTimeout(() => { const b = cele.querySelector(".btn"); if (b) b.focus({ preventScroll: true }); }, 50);
+    }
+
+    root.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el || !root.contains(el)) return;
+      const a = el.dataset.action;
+      if (a === "sheet") openSheet(el.dataset.sheet, el);
+      else if (a === "close") closeSheet();
+      else if (a === "period") { state.period = el.dataset.period; render(); }
+      else if (a === "toggle-balances") { state.showBalances = !state.showBalances; render(); }
+      else if (a === "toggle-ids") { state.showIds = !state.showIds; render(); }
+      else if (a === "dismiss-mortgage") { state.mortgageDismissed = true; render(); toast("Hidden for 90 days. You can change this in your profile."); }
+      else if (a === "toggle-mortgage-setting") {
+        const on = !state.mortgageOff && !state.mortgageDismissed;
+        if (on) state.mortgageOff = true; else { state.mortgageOff = false; state.mortgageDismissed = false; }
+        render();
+      }
+      else if (a === "toast") toast(el.dataset.msg);
+      else if (a === "product") { if (el.dataset.id === "lisa") openSheet("lisa", el); else toast("Account details aren't part of this prototype"); }
+      else if (a === "tab") { const t = el.dataset.tab; if (t === "me") openSheet("profile", el); else if (t !== "grow") toast("Not part of this prototype"); }
+      else if (a === "celebrate") celebrate(el.dataset.kind);
+      else if (a === "celebrate-close") cele.classList.remove("show");
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (cele.classList.contains("show")) cele.classList.remove("show");
+      else if (sheet) closeSheet();
+    });
+    scroll.addEventListener("scroll", () => {
+      const show = scroll.scrollTop > 60;
+      topbar.classList.toggle("show", show);
+      topbar.setAttribute("aria-hidden", String(!show));
+    }, { passive: true });
+
+    if (opts.skeleton === false) render();
+    else { scroll.innerHTML = skeleton(); setTimeout(render, 650); }
+
+    return {
+      get state() { return state; },
+      derive: () => derive(state, data),
+      set(patch) {
+        if (patch.pillars) patch = Object.assign({}, patch, { pillars: Object.assign({}, state.pillars, patch.pillars) });
+        state = Object.assign({}, state, patch);
+        render();
+      },
+      reset() { state = initialState(data); prevLevel = null; celebratedL3 = false; closeSheet(); cele.classList.remove("show"); render(); },
+      openSheet, closeSheet, celebrate, toast
+    };
+  }
+
+  window.Grove = { mount, icon };
+})();

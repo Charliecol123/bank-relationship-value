@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grove · Explore the prototype</title>
+  <meta name="description" content="Try the Grove relationship value prototype: levels, honest net value and a discreet mortgage nudge. A hackday concept for a fictitious bank.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="explore-page">
+  <div class="ex-wrap">
+    <main class="ex-main">
+      <div class="ex-brand"><span class="logo" id="logo"></span>Grove<span class="tag">Hackday prototype</span></div>
+
+      <section class="ex-hero">
+        <h1>Your bank knows your good habits. <em>It should show you what they're worth.</em></h1>
+        <p>Hotel apps make you feel valued with levels, perks and progress. Banks rarely do. Grove's <b style="color:var(--text)">My Relationship</b> screen shows customers their level, the habits they've built, and one honest number: what being with the bank has actually saved and earned them.</p>
+      </section>
+
+      <section class="ex-section">
+        <div class="tryit" aria-labelledby="try-title">
+          <h2 id="try-title">Try it</h2>
+          <p class="sub">Meet Alison, 34, a Grove customer for 3 years. Change her situation and watch the phone update. Tap around the phone too: the level card, the value, perks and the profile all open.</p>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="bal">Alison's average balance</label><output id="bal-out" for="bal" class="num">£4,700</output></div>
+            <input type="range" id="bal" min="4000" max="6000" step="50" value="4700" aria-describedby="bal-help">
+            <div class="range-scale"><span>£4,000</span><b>£5,000 · Level 3</b><span>£6,000</span></div>
+            <p class="help" id="bal-help">She has 4 of 5 pillars. Push her balance past £5,000 to meet the last one and reach Level 3.</p>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><span class="lbl" id="pillars-lbl">Pillars</span></div>
+            <div class="toggles" role="group" aria-labelledby="pillars-lbl" id="toggles"></div>
+            <p class="help">Turn pillars off to see how levels work. Drop below 3 and she keeps Level 2 for a 6-month grace period, with a clear message about what to fix.</p>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><span class="lbl" id="mort-lbl">Mortgage card</span></div>
+            <div class="toggles"><button class="tgl" id="interest" aria-labelledby="interest-lbl"><span id="interest-lbl">Saving for a home</span><span class="switch" role="switch" aria-checked="true"></span></button></div>
+            <p class="help">The card only appears for people whose habits suggest they're ready <em>and</em> who've shown they want to buy (a Lifetime ISA or a home goal). Turning off Income in or Saving habit hides it too.</p>
+          </div>
+
+          <button class="reset" id="reset"></button>
+          <p class="status-live" id="status" aria-live="polite"></p>
+          <p class="sim-note">Changes apply instantly here as a simulation. In the real app, level-ups apply at the monthly check.</p>
+        </div>
+      </section>
+
+      <section class="ex-section">
+        <h2>How it works</h2>
+        <p class="lead">Levels are earned through healthy habits and how you bank, not just how much you have.</p>
+        <div class="ex-grid">
+          <div class="ex-card"><div class="k">5 pillars</div><h3>Earned, not bought</h3>
+            <ul><li>Income paid in</li><li>Saving habit</li><li>3+ products</li><li>2+ years with Grove</li><li>£5,000 average balance</li></ul></div>
+          <div class="ex-card"><div class="k">3 levels</div><h3>Clear rules</h3>
+            <ul><li><b>Level 1:</b> open an account</li><li><b>Level 2:</b> any 3 pillars. +0.50% savings boost, no fees abroad</li><li><b>Level 3:</b> all 5. +1.00% boost, debit cashback, no mortgage product fee</li></ul></div>
+          <div class="ex-card"><div class="k">Net value</div><h3>One honest number</h3>
+            <p>Bonus interest + fees waived + cashback, <b style="color:var(--text)">minus</b> any fees and interest you paid. No points to decode. Alison: £344 since 2023.</p></div>
+          <div class="ex-card"><div class="k">Mortgage readiness</div><h3>Habits that lead somewhere</h3>
+            <p>Regular salary, a growing deposit and on-time payments add up. A quiet card shows what she could borrow, never "you're approved".</p></div>
+        </div>
+      </section>
+
+      <section class="ex-section">
+        <h2>Design principles</h2>
+        <div class="ex-grid">
+          <div class="ex-card"><h3>Value first, upsell last</h3><p>The level and value come first. The mortgage card sits below the habits and is easy to dismiss.</p></div>
+          <div class="ex-card"><h3>Habits, not wealth</h3><p>Level 2 needs no balance at all. Savings streaks and on-time payments are celebrated.</p></div>
+          <div class="ex-card"><h3>Never reward borrowing</h3><p>No perks for credit card spending. Lending is suggested on affordability signals, not as a loyalty prize.</p></div>
+          <div class="ex-card"><h3>Honest and accessible</h3><p>Every rule disclosed, value shown net of what you paid, text for every ring and bar, Reduce Motion respected.</p></div>
+        </div>
+      </section>
+
+      <footer class="ex-footer">
+        <b>Prototype: Grove is a fictitious bank. All data is made up.</b> Rates and figures are illustrative. The FSCS badge is a placeholder.<br>
+        Built for a hackday. Want the presenter view? <a href="index.html">Open the demo page</a>.
+      </footer>
+    </main>
+
+    <div class="ex-intro"><span><b>Grove</b> · hackday prototype. Tap around the app below.</span><a href="#try-title">Try it ↓</a></div>
+    <aside class="ex-phone" id="phone-wrap" aria-label="Interactive phone prototype"></aside>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const data = window.GROVE_DATA;
+    const wrap = document.getElementById("phone-wrap");
+    const bal = document.getElementById("bal"), balOut = document.getElementById("bal-out");
+    const togglesEl = document.getElementById("toggles"), interest = document.getElementById("interest"), statusEl = document.getElementById("status");
+    document.getElementById("logo").innerHTML = Grove.icon("grow", 18);
+    document.getElementById("reset").innerHTML = Grove.icon("reset", 16) + "Reset to Alison's real data";
+
+    const names = { P1: "Income in", P2: "Saving habit", P3: "Products", P4: "Tenure", P5: "Balance" };
+    togglesEl.innerHTML = ["P1", "P2", "P3", "P4", "P5"].map((id) =>
+      '<button class="tgl" data-pillar="' + id + '"' + (id === "P5" ? ' disabled title="Set by the balance slider"' : "") + '><span>' + names[id] + (id === "P5" ? ' <span class="muted small">(slider)</span>' : "") +
+      '</span><span class="switch" role="switch" aria-checked="true" aria-label="' + names[id] + '"></span></button>').join("");
+
+    function sync(state, d) {
+      if (!bal) return;
+      bal.value = state.balance;
+      balOut.textContent = "£" + state.balance.toLocaleString("en-GB");
+      togglesEl.querySelectorAll("[data-pillar]").forEach((b) => b.querySelector(".switch").setAttribute("aria-checked", String(d.met[b.dataset.pillar])));
+      interest.querySelector(".switch").setAttribute("aria-checked", String(state.buyingInterest));
+      const mort = d.showMortgage ? "mortgage card showing" : "mortgage card hidden";
+      statusEl.innerHTML = "Alison is <b>Level " + d.level + "</b> · " + d.count + " of 5 pillars" + (d.grace ? " · in grace period" : "") + " · " + mort;
+    }
+
+    const app = Grove.mount(wrap, data, { onChange: sync });
+
+    bal.addEventListener("input", () => app.set({ balance: Number(bal.value) }));
+    togglesEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pillar]");
+      if (!b || b.disabled) return;
+      const id = b.dataset.pillar;
+      app.set({ pillars: { [id]: !app.state.pillars[id] } });
+    });
+    interest.addEventListener("click", () => app.set({ buyingInterest: !app.state.buyingInterest }));
+    document.getElementById("reset").addEventListener("click", () => app.reset());
+
+    // Keep the framed phone fully visible on shorter laptop screens.
+    function fit() {
+      const phone = wrap.querySelector(".phone");
+      if (!phone) return;
+      if (window.innerWidth <= 600) { phone.style.transform = ""; wrap.style.height = ""; return; }
+      const s = Math.min(1, (window.innerHeight - 48) / 872);
+      phone.style.transform = "scale(" + s.toFixed(3) + ")";
+      wrap.style.height = Math.round(872 * s) + "px";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+  </script>
+</body>
+</html>
