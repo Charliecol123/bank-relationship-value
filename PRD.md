@@ -4,7 +4,8 @@
 |---|---|
 | Product | Grove mobile banking app: **My Relationship** screen (in the **Grow** tab) |
 | Bank | Grove (fictitious UK bank, FSCS-protected in the story) |
-| Status | Draft v0.7 (class exercise / hackday) |
+| Status | v0.8: prototype built and live (class exercise / hackday) |
+| Live demo | [Demo page](https://charliecol123.github.io/bank-relationship-value/) · [Explore page](https://charliecol123.github.io/bank-relationship-value/explore.html) |
 | Last updated | 2026-12-01 |
 | Deadline | 2026-12-01 (today) |
 | Template & questions | [`docs/PRD_TEMPLATE.md`](docs/PRD_TEMPLATE.md) · [`docs/PRD_QUESTIONS.md`](docs/PRD_QUESTIONS.md) |
@@ -31,8 +32,8 @@ Grove's app gets a **My Relationship** screen, based on hotel and travel loyalty
 | Accent | `#5EE6B0` | Progress, met pillars, primary actions |
 | Secondary | `#7CC4FF` | Links, secondary data |
 | Text | `#F2F5F4` | Primary text |
-| Muted text **[Proposed]** | `#9AA5A1` | Labels, captions, disclaimers |
-| Locked **[Proposed]** | `#4A5450` + lock icon | Locked perks, unmet pillars (never colour alone) |
+| Muted text | `#9AA5A1` | Labels, captions, disclaimers |
+| Locked | `#4A5450` + lock icon | Locked perks, unmet pillars (never colour alone) |
 
 ## 3. Goals & success metrics
 
@@ -158,7 +159,7 @@ Grove already knows things about Alison that a mortgage lender cares about. The 
 
 Alison meets all six.
 
-**What we can and can't say (UK):** Grove can't tell Alison she "qualifies" or is "approved" without an affordability check and a credit search. So the card says she **may be ready**, and the next step is an **Agreement in Principle** (AIP) using a soft credit search, which doesn't affect her credit score. In the prototype the AIP button goes to a "Not part of this prototype" screen.
+**What we can and can't say (UK):** Grove can't tell Alison she "qualifies" or is "approved" without an affordability check and a credit search. So the card says she **may be ready**, and the next step is an **Agreement in Principle** (AIP) using a soft credit search, which doesn't affect her credit score. In the prototype the AIP button shows a short "not part of this prototype" message.
 
 **The card** (sits below the habits tracker, so value and habits always come first):
 - Same card style as the rest of the screen, small house icon, no bright accent fill, no badge, no pop-up, no countdown.
@@ -207,10 +208,10 @@ M = Must, S = Should, C = Could.
 - **F-08:** Given Alison's data, the tracker shows "Saved 14 months in a row", "Emergency fund £4,200 of £6,000 (70%)", "Home deposit £18,750 of £25,000 (75%)" and "Card paid in full: 12 of 12 months".
 - **F-15:** As Alison, I want to know if buying a home is realistic. Given Alison meets all six readiness signals in §5.7, a single low-key card appears below the habits tracker with the copy in §5.7. It never appears above the level, value or perks cards, and never as a pop-up. Tapping "See what you could borrow" opens the sheet showing £247,500 indicative borrowing, the 75% deposit progress bar, the Level 3 fee perk and the repossession risk warning. The words "qualify", "approved" and "pre-approved" never appear. "Not now" hides the card. Given a customer who misses any signal, the card doesn't appear.
 - **F-16:** As someone at the hackathon, I want to try it myself after the demo. Given the explore link, the page shows the explainer and the phone prototype. Moving the balance slider to £5,000 or more changes Alison to Level 3 within the phone: the ring shows 5 of 5 (100%), Level 3 perks unlock and the mortgage sheet shows the fee waived. Reset restores Alison's data. On a screen narrower than 600px, the phone frame is hidden and the prototype fills the width.
-- **F-14:** The Grow tab is selected while on My Relationship. Other tabs show a simple "Not part of this prototype" screen.
+- **F-14:** The Grow tab is selected while on My Relationship. Other tabs show a short "Not part of this prototype" message. Me opens the profile.
 
 **Screen order** (top to bottom on My Relationship; value first, lending last):
-1. Header: "Good morning, Alison" and profile button (F-01)
+1. Header: "Good morning / afternoon / evening, Alison" (by time of day) and profile button (F-01)
 2. Level card with progress ring and next step (F-02, F-03)
 3. Net value card (F-04)
 4. Perks: unlocked, then locked (F-05)
@@ -220,9 +221,9 @@ M = Must, S = Should, C = Could.
 8. Prototype label
 9. Bottom nav, fixed (F-14)
 
-**What changes at Level 3** (only reachable on the explore page): the ring shows "5 of 5 · Level 3" with a short celebration (a quiet badge if Reduce Motion is on), the level card reads "Grove · Level 3", Level 3 perks move to unlocked, and the mortgage sheet's tie-in reads "No product fee on Grove mortgages: unlocked". Net value history doesn't change.
+**What changes at Level 3** (only reachable on the explore page): the ring shows "5 of 5 · Level 3" with a short celebration (shown once until Reset; no confetti if Reduce Motion is on), the level card reads "Grove · Level 3", Level 3 perks move to unlocked, and the mortgage sheet's tie-in reads "No product fee on Grove mortgages: unlocked". Net value history doesn't change.
 
-**States:** loading (skeleton cards), and an error card ("We couldn't load your relationship details. Try again."). Alison's data is complete, so empty states are out of scope for the demo.
+**States:** loading (skeleton cards for about half a second). An error state isn't built, because the mock data is bundled with the page and can't fail to load; a real app would show "We couldn't load your relationship details. Try again." Alison's data is complete, so empty states are out of scope for the demo.
 
 ## 7. UX principles
 1. **Value first, upsell second.**
@@ -230,7 +231,7 @@ M = Must, S = Should, C = Could.
 3. **Progress is honest:** requirements fully disclosed, value shown net of what the customer paid, no dark patterns.
 4. **Celebrate habits, not just wealth.**
 5. **Never reward borrowing:** no perks tied to credit card spending or balances. Lending (like the mortgage card) is suggested on affordability signals, never as a level reward, and never pushed.
-6. **Accessible:** WCAG 2.2 AA, text alternatives for rings and bars, never colour alone, honour Reduce Motion (celebrations become a quiet badge).
+6. **Accessible:** WCAG 2.2 AA, text alternatives for rings and bars, never colour alone, honour Reduce Motion (no confetti or sliding animations).
 7. **Tone:** plain, warm, British English. Example: "You're £300 away from Level 3. Nice work keeping that savings streak going."
 
 ## 8. Demo
@@ -249,7 +250,7 @@ M = Must, S = Should, C = Could.
 2. **How it works:** the five pillars, the three levels, and how net value is calculated, in short cards.
 3. **Try it** (controls that update the phone live):
    - A **balance slider** (£4,000 to £6,000). Move it past £5,000 and Alison levels up to Level 3: the ring fills to 100%, Level 3 perks unlock, the mortgage sheet shows the product fee waived.
-   - **Pillar toggles** (P1 to P5) to see how the level changes, including the 6-month grace message when dropping below a level.
+   - **Pillar toggles** (P1 to P4) to see how the level changes, including the 6-month grace message when dropping below a level. P5 (balance) is shown but set by the slider.
    - **Show / hide the mortgage card** by switching the "interest in buying" signal on or off, to show it only appears for the right people.
    - A **Reset** button back to Alison's real data.
    - A note that changes apply instantly here as a simulation; in the real app, level-ups apply at the monthly check (§5.3).
@@ -258,7 +259,7 @@ M = Must, S = Should, C = Could.
 
 **If time runs out**, the "try it" controls drop in this order: pillar toggles, then the mortgage signal switch. The balance slider stays, because it shows the level-up in one move. Worst case, the explore page is the explainer plus the clickable phone.
 
-**Small screens:** when the explore link is opened on a phone, the iPhone frame is dropped and the prototype fills the screen, with the explainer below it.
+**Small screens:** when the explore link is opened on a phone, the iPhone frame is dropped and the prototype fills the screen, with a slim "Grove · hackday prototype · Try it ↓" bar above it and the explainer below it. On shorter laptop screens the framed phone scales down so it's always fully visible.
 
 **Flow (Alison only):**
 1. Open the app → **Grow** tab → My Relationship: Grove Level 2, ring at 80% (4 of 5), **£344 net value**.
@@ -267,7 +268,9 @@ M = Must, S = Should, C = Could.
 4. Scroll to habits → 14-month savings streak, emergency fund at 70%, home deposit at 75%.
 5. Just below → the mortgage card: "Your habits could put a home within reach." Tap → around £247,500 indicative, deposit 75% saved (on track for March 2028), and "no product fee at Level 3, you're £300 away".
 6. Open profile → "Customer since 2023 · 3 years" → lifetime ladder *(Should, F-09)*.
-7. (Optional) Trigger the 3-year anniversary celebration *(Should, F-10)*.
+7. (Optional) Trigger the 3-year anniversary celebration *(Should, F-10)*: tap "Customer since 2023 · 3 years" in the profile, or press `A`.
+
+**Presenter shortcuts** on the demo page (not shown on screen): `R` resets everything, `A` shows the anniversary celebration.
 
 ## 9. Build approach (confirmed)
 No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (390 × 844), dark mode. Plain HTML, CSS and JavaScript: no install or build step, opens in any modern browser.
@@ -275,7 +278,7 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Files:** `index.html` (demo page), `explore.html` (explore page), shared `app.js` and `styles.css` for the phone prototype, and `data.js` for the mock data (a script rather than JSON, so the pages also work offline from a local copy). Both pages render the same prototype from the same data, so they can't drift apart.
 - **iPhone frame:** drawn in CSS (rounded corners, notch, status bar showing 9:41). No Apple artwork or logos.
 - **State:** the "try it" controls change a copy of the mock data in memory. Nothing is saved; refreshing resets it.
-- **Hosting:** a public link everyone can open, either **GitHub Pages** from this repo or a shareable claude.ai page. Test the link on the presentation laptop beforehand, and keep a local copy in case the venue Wi-Fi fails.
+- **Hosting:** **GitHub Pages**, served from the `prototype` branch of this (public) repo. Anything pushed to that branch goes live within a couple of minutes. Test the link on the presentation laptop beforehand, and keep a local copy in case the venue Wi-Fi fails.
 - **Backup:** record a 60-second screen capture of the demo flow, in case the link or laptop fails on the day.
 - **Presenting:** open the demo page full screen in the browser (no address bar). Use browser zoom if the room needs bigger numbers.
 
@@ -287,11 +290,11 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - **Rates:** shown as **AER**, labelled "illustrative", with the base rate and the boost shown separately.
 - **Net value:** carries a disclaimer explaining the method (§5.6) and that figures are illustrative.
 - **Privacy:** balances, customer number, sort code and account number are masked by default.
-- **Mortgage (§5.7):** indicative figures only, no credit decision. The repossession risk warning appears on the sheet. A real bank's compliance team would decide whether the card itself also needs it (it's a financial promotion), so the prototype may add it to the card as small print to be safe. No rates are shown. The card is easy to dismiss and to turn off for good. Using Grove's own data to personalise the card is covered by the privacy notice, with an opt-out.
+- **Mortgage (§5.7):** indicative figures only, no credit decision. The repossession risk warning appears on the sheet. A real bank's compliance team would decide whether the card itself also needs it (it's a financial promotion), so the prototype also shows it on the card as small print, to be safe. No rates are shown. The card is easy to dismiss and to turn off for good. Using Grove's own data to personalise the card is covered by the privacy notice, with an opt-out.
 - **Lifetime ISA:** the tile and sheet say, in plain words, that withdrawing for anything other than a first home (up to £450,000) or retirement from 60 costs a 25% government charge.
 - **Fair treatment:** requirements, downgrade rules and the grace period are fully disclosed, in line with the spirit of the FCA's Consumer Duty and its "fair, clear and not misleading" rule for financial promotions.
 
-## 11. Decisions made (v0.7)
+## 11. Decisions made (v0.8)
 - [x] Bank name: **Grove**, for now (§2)
 - [x] Region: **UK** (£, AER, current account, FSCS)
 - [x] Levels: 5 pillars, tenure is just one pillar, ring shows 4 of 5 for Alison (§5)
@@ -306,7 +309,9 @@ No Figma, deadline today → **clickable HTML/CSS/JS prototype**, phone-sized (3
 - [x] Demo audience: the hackathon audience at the final demo (§8)
 - [x] Demo setup: a demo page with an iPhone-style frame for the live demo, then an explore page with an explainer and "try it" controls shared afterwards (§8)
 - [x] Build approach: plain HTML/CSS/JS, one shared prototype for both pages (§9)
+- [x] Hosting: GitHub Pages from the `prototype` branch (§9)
+- [x] Muted text and locked colours (§2)
 
 ## 12. Open decisions
-- [ ] Hosting: GitHub Pages (needs the repo public) or a shareable claude.ai page (§9)
+- [ ] Merge the `prototype` branch into `main` (optional; the live links don't need it)
 - [ ] Final name check for Grove (the "for now" name)
